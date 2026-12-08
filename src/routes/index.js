@@ -42,6 +42,10 @@ router.get('/sitemap.xml', publicCtrl.sitemap);
 router.get('/news-sitemap.xml', publicCtrl.newsSitemap);
 router.get('/robots.txt', publicCtrl.robots);
 router.get('/ads.txt', publicCtrl.adsTxt);
+router.get('/google1729b04a9eb54504.html', (_req, res) => {
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  res.send('google-site-verification: google1729b04a9eb54504.html');
+});
 router.get('/favicon.ico', (_req, res) => res.redirect(301, '/assets/images/favicon.svg'));
 
 // Vercel Cron Endpoints
