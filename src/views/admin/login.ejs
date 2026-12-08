@@ -1,0 +1,30 @@
+<div class="container" style="max-width: 440px;">
+  <div class="text-center mb-4">
+    <a href="/" class="wpn-brand-wordmark fs-2">World<span>Pulse</span> News</a>
+    <div class="small text-muted text-uppercase fw-bold mt-1" style="letter-spacing: 0.12em;">Editorial Desk Sign In</div>
+  </div>
+
+  <div class="wpn-surface p-4 shadow-sm">
+    <% const err = flash('error'); %>
+    <% if (err) { %><div class="alert alert-danger small"><%= err %></div><% } %>
+
+    <form action="/admin/login" method="post">
+      <%- csrfField() %>
+      <div class="mb-3">
+        <label for="loginEmail" class="form-label small fw-semibold">Newsroom Email</label>
+        <input id="loginEmail" type="email" name="email" class="form-control" value="<%= old('email') %>" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label for="loginPass" class="form-label small fw-semibold">Password</label>
+        <input id="loginPass" type="password" name="password" class="form-control" required>
+      </div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary fw-semibold py-2">Sign In to Editorial Desk</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="text-center mt-3">
+    <a href="/" class="small text-muted"><i class="bi bi-arrow-left me-1"></i>Return to Front Page</a>
+  </div>
+</div>

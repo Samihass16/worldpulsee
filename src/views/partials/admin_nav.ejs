@@ -1,0 +1,38 @@
+<% const active = typeof adminNav !== 'undefined' ? adminNav : 'dashboard'; %>
+<nav class="d-flex flex-column gap-1" aria-label="Admin Navigation">
+  <a href="/admin" class="wpn-admin-link <%= active === 'dashboard' ? 'active' : '' %>">
+    <i class="bi bi-speedometer2"></i> Overview
+  </a>
+  <a href="/admin/articles" class="wpn-admin-link <%= active === 'articles' ? 'active' : '' %>">
+    <i class="bi bi-newspaper"></i> Articles
+  </a>
+  <a href="/admin/articles/create" class="wpn-admin-link">
+    <i class="bi bi-plus-circle"></i> Write Article
+  </a>
+  <a href="/admin/news-api" class="wpn-admin-link <%= active === 'news_api' ? 'active' : '' %>">
+    <i class="bi bi-cloud-download"></i> News APIs &amp; AI Desk
+  </a>
+  <% if (hasRole(['admin', 'editor'])) { %>
+    <a href="/admin/categories" class="wpn-admin-link <%= active === 'categories' ? 'active' : '' %>">
+      <i class="bi bi-tags"></i> Categories
+    </a>
+    <a href="/admin/comments" class="wpn-admin-link <%= active === 'comments' ? 'active' : '' %>">
+      <i class="bi bi-chat-left-text"></i> Comments
+    </a>
+    <a href="/admin/newsletters" class="wpn-admin-link <%= active === 'newsletters' ? 'active' : '' %>">
+      <i class="bi bi-envelope-paper"></i> Newsletters
+    </a>
+  <% } %>
+  <% if (hasRole('admin')) { %>
+    <hr class="my-2 border-secondary-subtle">
+    <a href="/admin/ads" class="wpn-admin-link <%= active === 'ads' ? 'active' : '' %>">
+      <i class="bi bi-megaphone"></i> Advertisements
+    </a>
+    <a href="/admin/users" class="wpn-admin-link <%= active === 'users' ? 'active' : '' %>">
+      <i class="bi bi-people"></i> Team &amp; Roles
+    </a>
+    <a href="/admin/settings" class="wpn-admin-link <%= active === 'settings' ? 'active' : '' %>">
+      <i class="bi bi-gear"></i> Site Settings
+    </a>
+  <% } %>
+</nav>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="aiBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050816"/><stop offset="50%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="rackLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#aiBg)"/>
+  <!-- Perspective Server Corridor -->
+  <polygon points="80,60 360,170 360,390 80,500" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+  <polygon points="880,60 600,170 600,390 880,500" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+  <rect x="360" y="170" width="240" height="220" fill="#070b14" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Glowing Server Blades -->
+  <g stroke="url(#rackLight)" stroke-width="2.5" opacity="0.85">
+    <line x1="120" y1="115" x2="340" y2="195"/><line x1="120" y1="165" x2="340" y2="225"/>
+    <line x1="120" y1="220" x2="340" y2="255"/><line x1="120" y1="280" x2="340" y2="290"/>
+    <line x1="120" y1="340" x2="340" y2="325"/><line x1="120" y1="405" x2="340" y2="360"/>
+    <line x1="840" y1="115" x2="620" y2="195"/><line x1="840" y1="165" x2="620" y2="225"/>
+    <line x1="840" y1="220" x2="620" y2="255"/><line x1="840" y1="280" x2="620" y2="290"/>
+    <line x1="840" y1="340" x2="620" y2="325"/><line x1="840" y1="405" x2="620" y2="360"/>
+  </g>
+  <!-- Neural Nodes -->
+  <circle cx="480" cy="280" r="56" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="480" cy="280" r="28" fill="#38bdf8" fill-opacity="0.2" stroke="#818cf8" stroke-width="2"/>
+  <circle cx="480" cy="280" r="7" fill="#e0f2fe"/>
+</svg>

@@ -1,0 +1,136 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="font-serif fw-bold h3 mb-0">News APIs &amp; AI-Assisted Editorial Discovery</h1>
+    <p class="small text-muted mb-0">Discover international stories via Global Wire APIs, GNews, NewsAPI, and GDELT.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <form action="/admin/news-api/sync-all" method="post">
+      <%- csrfField() %>
+      <button type="submit" class="btn btn-success btn-sm fw-semibold text-nowrap">
+        <i class="bi bi-arrow-repeat me-1"></i>Sync &amp; Publish All Categories Now
+      </button>
+    </form>
+    <form action="/admin/news-api/fetch" method="post" class="d-flex gap-2">
+      <%- csrfField() %>
+      <select name="category_hint" class="form-select form-select-sm" aria-label="Discovery topic">
+        <option value="international">International</option>
+        <option value="sports">Sports</option>
+        <option value="technology">Technology</option>
+        <option value="general">General / Business</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm fw-semibold text-nowrap">
+        <i class="bi bi-cloud-download me-1"></i>Fetch Single Category
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="wpn-surface p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="small">
+    <strong>Full API Automation:</strong>
+    <%= autoPublishEnabled ? 'Enabled — live stories discovered from APIs automatically populate all categories with source attribution.' : 'Manual Review Mode — discovered stories wait in the queue below.' %>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <form action="/admin/news-api/search-fetch" method="post" class="d-flex gap-2 m-0">
+      <%- csrfField() %>
+      <input type="search" name="q" class="form-control form-control-sm" placeholder="Search &amp; pull live topic..." required>
+      <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold text-nowrap">Search APIs</button>
+    </form>
+    <% if (hasRole(['admin', 'editor'])) { %>
+      <form action="/admin/news-api/auto-publish" method="post" class="m-0">
+        <%- csrfField() %>
+        <input type="hidden" name="auto_publish_api_news" value="<%= autoPublishEnabled ? '0' : '1' %>">
+        <button type="submit" class="btn btn-sm <%= autoPublishEnabled ? 'btn-outline-warning' : 'btn-outline-success' %> fw-semibold">
+          <%= autoPublishEnabled ? 'Pause Auto-Publish' : 'Enable Auto-Publish' %>
+        </button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="alert alert-info small mb-4">
+  <i class="bi bi-shield-lock me-1"></i>
+  <strong>Editorial &amp; AI Guardrail:</strong>
+  AI Mode: <strong><%= aiConfigured ? 'Live API (' + aiProvider.toUpperCase() + ')' : 'Grounded Structured Briefing (set AI_API_KEY for LLM drafting)' %></strong>.
+</div>
+
+<div class="row g-3 mb-4">
+  <% (sources || []).forEach(function (src) { %>
+    <div class="col-md-3">
+      <div class="wpn-surface p-3 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 fw-bold mb-0"><%= src.name %></h2>
+          <span class="badge <%= src.is_enabled ? 'text-bg-success' : 'text-bg-secondary' %>"><%= src.is_enabled ? 'Enabled' : 'Disabled' %></span>
+        </div>
+        <div class="small text-muted mb-2">
+          Daily quota: <%= src.requests_today %> / <%= src.rate_limit_per_day %><br>
+          Last status: <strong><%= src.last_status %></strong>
+          <% if (src.last_fetched_at) { %>(<%= timeAgo(src.last_fetched_at) %>)<% } %>
+        </div>
+        <% if (src.last_error) { %>
+          <div class="small text-danger mb-2" style="word-break: break-word;"><%= src.last_error %></div>
+        <% } %>
+        <form action="/admin/news-api/toggle" method="post" class="mt-auto">
+          <%- csrfField() %>
+          <input type="hidden" name="source_id" value="<%= src.id %>">
+          <input type="hidden" name="is_enabled" value="<%= src.is_enabled ? '0' : '1' %>">
+          <button type="submit" class="btn btn-sm <%= src.is_enabled ? 'btn-outline-secondary' : 'btn-outline-success' %> w-100">
+            <%= src.is_enabled ? 'Disable Provider' : 'Enable Provider' %>
+          </button>
+        </form>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<div class="wpn-surface p-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h6 fw-bold mb-0">Discovered Stories Queue</h2>
+    <div class="d-flex gap-2">
+      <a href="/admin/news-api" class="btn btn-sm <%= !filterStatus ? 'btn-primary' : 'btn-outline-secondary' %>">All</a>
+      <a href="/admin/news-api?status=new" class="btn btn-sm <%= filterStatus === 'new' ? 'btn-primary' : 'btn-outline-secondary' %>">New</a>
+      <a href="/admin/news-api?status=drafted" class="btn btn-sm <%= filterStatus === 'drafted' ? 'btn-primary' : 'btn-outline-secondary' %>">Drafted</a>
+      <a href="/admin/news-api?status=published" class="btn btn-sm <%= filterStatus === 'published' ? 'btn-primary' : 'btn-outline-secondary' %>">Published</a>
+    </div>
+  </div>
+
+  <% if (!stories || !stories.length) { %>
+    <p class="small text-muted mb-0">No discovered stories in this filter.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Story &amp; Attribution</th><th>Provider</th><th>Status</th><th class="text-end">Editorial Actions</th></tr></thead>
+        <tbody>
+          <% stories.forEach(function (st) { %>
+            <tr>
+              <td>
+                <div class="fw-semibold small"><%= st.title %></div>
+                <div class="text-muted" style="font-size:0.76rem;">
+                  <%= st.source_publisher || 'Wire' %> &bull; <%= formatDate(st.published_at, true) %>
+                  &bull; <a href="<%= st.url %>" target="_blank" rel="noopener noreferrer" class="text-decoration-underline">Source URL</a>
+                </div>
+              </td>
+              <td class="small">
+                <span class="badge text-bg-secondary"><%= st.provider_name %></span>
+                <% if (st.category_hint) { %><div class="small text-muted"><%= st.category_hint %></div><% } %>
+              </td>
+              <td><span class="badge <%= st.review_status === 'new' ? 'text-bg-primary' : (st.review_status === 'published' || st.review_status === 'drafted' ? 'text-bg-success' : 'text-bg-secondary') %>"><%= st.review_status %></span></td>
+              <td class="text-end text-nowrap">
+                <form action="/admin/news-api/story/<%= st.id %>/ai-draft" method="post" class="d-inline">
+                  <%- csrfField() %>
+                  <button type="submit" class="btn btn-sm btn-primary fw-semibold"><i class="bi bi-stars me-1"></i>Draft with AI</button>
+                </form>
+                <% if (st.review_status === 'new') { %>
+                  <form action="/admin/news-api/story/<%= st.id %>/dismiss" method="post" class="d-inline">
+                    <%- csrfField() %>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Dismiss</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

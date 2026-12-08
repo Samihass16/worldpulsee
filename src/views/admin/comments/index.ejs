@@ -1,0 +1,40 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="font-serif fw-bold h3 mb-0">Reader Comments Moderation</h1>
+  <div class="d-flex gap-2">
+    <a href="/admin/comments" class="btn btn-sm <%= !filterStatus ? 'btn-primary' : 'btn-outline-secondary' %>">All</a>
+    <a href="/admin/comments?status=pending" class="btn btn-sm <%= filterStatus === 'pending' ? 'btn-primary' : 'btn-outline-secondary' %>">Pending</a>
+    <a href="/admin/comments?status=approved" class="btn btn-sm <%= filterStatus === 'approved' ? 'btn-primary' : 'btn-outline-secondary' %>">Approved</a>
+  </div>
+</div>
+
+<div class="wpn-surface p-3">
+  <% if (!comments || !comments.length) { %>
+    <p class="small text-muted mb-0">No reader comments in this view.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Reader</th><th>Comment</th><th>Article</th><th>Status</th><th class="text-end">Moderate</th></tr></thead>
+        <tbody>
+          <% comments.forEach(function (cm) { %>
+            <tr>
+              <td class="small"><strong><%= cm.author_name %></strong><br><span class="text-muted"><%= cm.author_email %></span></td>
+              <td class="small" style="max-width:340px;"><%= cm.body %></td>
+              <td class="small"><a href="/article/<%= cm.article_slug %>" target="_blank"><%= truncateText(cm.article_title, 40) %></a></td>
+              <td><span class="badge <%= cm.status === 'approved' ? 'text-bg-success' : (cm.status === 'rejected' ? 'text-bg-danger' : 'text-bg-warning') %>"><%= cm.status %></span></td>
+              <td class="text-end text-nowrap">
+                <form action="/admin/comments/<%= cm.id %>/status" method="post" class="d-inline">
+                  <%- csrfField() %><input type="hidden" name="status" value="approved">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                </form>
+                <form action="/admin/comments/<%= cm.id %>/status" method="post" class="d-inline">
+                  <%- csrfField() %><input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

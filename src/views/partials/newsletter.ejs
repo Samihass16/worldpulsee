@@ -1,0 +1,41 @@
+<section id="newsletter-section" class="container my-5">
+  <div class="wpn-newsletter-band">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="wpn-cat-badge mb-2">Daily Global Briefing</span>
+        <h2 class="font-serif fw-bold h3 mb-2">The Morning Dispatch — Direct to Your Inbox</h2>
+        <p class="mb-0 text-secondary">
+          Stay ahead of global diplomacy, technology shifts, markets, and major sports with concise briefings edited by the WorldPulse News desk.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <form id="wpnNewsletterForm" action="/newsletter/subscribe" method="post" class="row g-2">
+          <%- csrfField() %>
+          <div class="col-sm-5">
+            <input type="email" name="email" class="form-control" placeholder="Enter your email address" required aria-label="Email address">
+          </div>
+          <div class="col-sm-4">
+            <select name="edition" class="form-select" aria-label="Preferred edition">
+              <option value="global">Global Edition</option>
+              <option value="us">United States</option>
+              <option value="uk">United Kingdom</option>
+              <option value="europe">Europe</option>
+              <option value="apac">Australia &amp; APAC</option>
+            </select>
+          </div>
+          <div class="col-sm-3 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">Subscribe</button>
+          </div>
+        </form>
+        <div id="wpnNewsletterFeedback" class="mt-2 small" role="status" aria-live="polite">
+          <% const nOk = flash('newsletter_success'); const nErr = flash('newsletter_error'); %>
+          <% if (nOk) { %>
+            <span class="text-success fw-semibold"><%= nOk %></span>
+          <% } else if (nErr) { %>
+            <span class="text-danger fw-semibold"><%= nErr %></span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

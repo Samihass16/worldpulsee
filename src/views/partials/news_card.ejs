@@ -1,0 +1,47 @@
+<%
+const img = article.featured_image || '/assets/images/demo/diplomacy-summit.svg';
+const showSum = typeof showSummary !== 'undefined' ? showSummary : true;
+%>
+<article class="wpn-card">
+  <a href="/article/<%= article.slug %>" class="wpn-media-16x9 d-block" tabindex="-1">
+    <img src="<%= img %>"
+         alt="<%= article.title %>"
+         width="640"
+         height="360"
+         onerror="this.onerror=null;this.src='/assets/images/demo/diplomacy-summit.svg';"
+         loading="lazy">
+  </a>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <a href="/category/<%= article.category_slug %>"
+         class="wpn-cat-badge <%= article.is_breaking ? 'is-breaking' : '' %>"
+         style="<%= !article.is_breaking && article.category_color ? 'background-color:' + article.category_color : '' %>">
+        <%= article.is_breaking ? 'Breaking' : article.category_name %>
+      </a>
+      <% if (article.subcategory_name) { %>
+        <span class="small fw-semibold text-muted"><%= article.subcategory_name %></span>
+      <% } %>
+      <% if (article.is_demo) { %>
+        <span class="wpn-demo-pill ms-auto">Demo</span>
+      <% } %>
+    </div>
+
+    <h3 class="wpn-card-title">
+      <a href="/article/<%= article.slug %>"><%= article.title %></a>
+    </h3>
+
+    <% if (showSum) { %>
+      <p class="wpn-card-summary"><%= truncateText(article.summary, 125) %></p>
+    <% } %>
+
+    <div class="wpn-meta-line mt-auto pt-2 border-top border-secondary-subtle">
+      <a href="/author/<%= article.author_slug %>" class="fw-semibold">
+        <%= article.source_name || article.author_name %>
+      </a>
+      <span>&bull;</span>
+      <time datetime="<%= article.published_at %>" title="<%= formatFullDate(article.published_at) %>">
+        <%= timeAgo(article.published_at) %> &bull; <%= formatDate(article.published_at, true) %>
+      </time>
+    </div>
+  </div>
+</article>

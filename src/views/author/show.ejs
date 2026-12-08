@@ -1,0 +1,26 @@
+<div class="container">
+  <div class="wpn-surface p-4 p-md-5 mb-5">
+    <div class="d-flex flex-column flex-md-row align-items-start gap-4">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-2 flex-shrink-0" style="width:76px;height:76px;">
+        <%= String(author.name || 'W').slice(0, 1).toUpperCase() %>
+      </div>
+      <div>
+        <span class="wpn-cat-badge mb-2"><%= author.role_name %></span>
+        <h1 class="font-serif fw-bold h2 mb-1"><%= author.name %></h1>
+        <div class="text-muted fw-semibold mb-2"><%= author.title || 'Staff Journalist' %></div>
+        <p class="text-secondary mb-0" style="max-width: 68ch;"><%= author.bio || 'Journalist contributing verified international coverage to WorldPulse News.' %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wpn-section-header">
+    <h2 class="wpn-section-title">Articles by <%= author.name %></h2>
+  </div>
+  <div class="row g-4">
+    <% (articles || []).forEach(function (article) { %>
+      <div class="col-md-6 col-lg-4">
+        <%- include('../partials/news_card', { article, showSummary: true }) %>
+      </div>
+    <% }); %>
+  </div>
+</div>

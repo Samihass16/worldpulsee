@@ -1,0 +1,188 @@
+<%
+const isEdit = Boolean(article);
+const val = (k, def = '') => (article && article[k] !== undefined && article[k] !== null) ? String(article[k]) : old(k, def);
+const subcategoriesByCat = {};
+(categories || []).forEach(function (c) {
+  subcategoriesByCat[c.id] = c.subcategories || [];
+});
+%>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="font-serif fw-bold h3 mb-0"><%= isEdit ? 'Edit Article' : 'Compose New Article' %></h1>
+    <% if (isEdit && article.is_ai_assisted) { %>
+      <span class="badge text-bg-info mt-1">AI-Assisted Draft — Verify facts before publishing</span>
+    <% } %>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (isEdit && article.status === 'published') { %>
+      <a href="/article/<%= article.slug %>" target="_blank" class="btn btn-sm btn-outline-secondary">View Live</a>
+    <% } %>
+    <a href="/admin/articles" class="btn btn-sm btn-outline-secondary">Back to List</a>
+  </div>
+</div>
+
+<form action="<%= formAction %>" method="post" enctype="multipart/form-data">
+  <%- csrfField() %>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="wpn-surface p-4 mb-4">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="artTitle">Headline *</label>
+          <input id="artTitle" type="text" name="title" class="form-control form-control-lg" value="<%= val('title') %>" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="artSubtitle">Subtitle / Deck</label>
+          <input id="artSubtitle" type="text" name="subtitle" class="form-control" value="<%= val('subtitle') %>">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="artSlug">URL Slug (auto-generated if blank)</label>
+          <input id="artSlug" type="text" name="slug" class="form-control" value="<%= val('slug') %>">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="artSummary">Executive Summary *</label>
+          <textarea id="artSummary" name="summary" rows="3" class="form-control" required><%= val('summary') %></textarea>
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold" for="artContent">Article Body (HTML) *</label>
+          <textarea id="artContent" name="content" rows="15" class="form-control font-monospace small" required><%= val('content') %></textarea>
+        </div>
+      </div>
+
+      <div class="wpn-surface p-4">
+        <h2 class="h6 fw-bold mb-3">SEO Metadata &amp; Source Attribution</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">SEO Title</label>
+            <input type="text" name="meta_title" class="form-control form-control-sm" value="<%= val('meta_title') %>">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Canonical URL (optional)</label>
+            <input type="url" name="canonical_url" class="form-control form-control-sm" value="<%= val('canonical_url') %>">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Meta Description</label>
+            <textarea name="meta_description" rows="2" class="form-control form-control-sm"><%= val('meta_description') %></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Wire / Source Name</label>
+            <input type="text" name="source_name" class="form-control form-control-sm" value="<%= val('source_name') %>">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Original Source URL</label>
+            <input type="url" name="source_url" class="form-control form-control-sm" value="<%= val('source_url') %>">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="wpn-surface p-4 mb-4">
+        <h2 class="h6 fw-bold mb-3">Publishing &amp; Placement</h2>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Publication Status</label>
+          <select name="status" class="form-select">
+            <% const curStatus = val('status', 'draft');
+               const statuses = hasRole(['admin', 'editor'])
+                 ? [['draft', 'Draft'], ['pending_review', 'Pending Review'], ['scheduled', 'Scheduled'], ['published', 'Published'], ['archived', 'Archived']]
+                 : [['draft', 'Draft'], ['pending_review', 'Submit for Editorial Review']];
+               statuses.forEach(function ([k, label]) { %>
+              <option value="<%= k %>" <%= curStatus === k ? 'selected' : '' %>><%= label %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Schedule Date/Time</label>
+          <input type="datetime-local" name="scheduled_at" class="form-control form-control-sm"
+                 value="<%= article && article.scheduled_at ? new Date(article.scheduled_at).toISOString().slice(0, 16) : '' %>">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Primary Category *</label>
+          <select id="artCategory" name="category_id" class="form-select" required>
+            <% const curCat = Number(val('category_id', String(categories[0]?.id || 1))); %>
+            <% (categories || []).forEach(function (c) { %>
+              <option value="<%= c.id %>" <%= curCat === Number(c.id) ? 'selected' : '' %>><%= c.name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Subcategory</label>
+          <select id="artSubcategory" name="subcategory_id" class="form-select">
+            <option value="">— None —</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Tags (comma-separated)</label>
+          <input type="text" name="tags" class="form-control form-control-sm" value="<%= articleTags || '' %>">
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="chkFeatured" name="is_featured" value="1" <%= article && article.is_featured ? 'checked' : '' %>>
+          <label class="form-check-label small fw-semibold" for="chkFeatured">Feature in Homepage Hero</label>
+        </div>
+        <% if (hasRole(['admin', 'editor'])) { %>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="chkBreaking" name="is_breaking" value="1" <%= article && article.is_breaking ? 'checked' : '' %>>
+            <label class="form-check-label small fw-semibold text-danger" for="chkBreaking">Mark as Breaking News</label>
+          </div>
+        <% } %>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="chkDeveloping" name="is_developing" value="1" <%= article && article.is_developing ? 'checked' : '' %>>
+          <label class="form-check-label small" for="chkDeveloping">Developing Story Badge</label>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary fw-semibold py-2">Save Article</button>
+        </div>
+      </div>
+
+      <div class="wpn-surface p-4">
+        <h2 class="h6 fw-bold mb-3">Featured Media</h2>
+        <% if (article && article.featured_image) { %>
+          <img src="<%= article.featured_image %>" alt="Preview" class="img-fluid rounded mb-3 border">
+        <% } %>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Upload New Image</label>
+          <input type="file" name="featured_image_file" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp,image/gif">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Or Image Path / URL</label>
+          <input type="text" name="featured_image_url" class="form-control form-control-sm" value="<%= val('featured_image') %>">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Image Caption</label>
+          <input type="text" name="image_caption" class="form-control form-control-sm" value="<%= val('image_caption') %>">
+        </div>
+        <div class="mb-0">
+          <label class="form-label small fw-semibold">Photo Attribution</label>
+          <input type="text" name="image_attribution" class="form-control form-control-sm" value="<%= val('image_attribution') %>">
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+(function () {
+  var subMap = <%- JSON.stringify(subcategoriesByCat) %>;
+  var catSel = document.getElementById('artCategory');
+  var subSel = document.getElementById('artSubcategory');
+  var currentSub = <%- JSON.stringify(article && article.subcategory_id ? String(article.subcategory_id) : '') %>;
+  function populateSubs() {
+    var items = subMap[catSel.value] || [];
+    subSel.innerHTML = '<option value="">— None —</option>';
+    items.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.name;
+      if (String(s.id) === String(currentSub)) opt.selected = true;
+      subSel.appendChild(opt);
+    });
+  }
+  catSel.addEventListener('change', function () { currentSub = ''; populateSubs(); });
+  populateSubs();
+})();
+</script>

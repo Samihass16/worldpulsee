@@ -1,0 +1,40 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <header class="border-bottom border-secondary-subtle pb-3 mb-4">
+        <span class="wpn-cat-badge mb-2">Newsroom Desk</span>
+        <h1 class="font-serif fw-bold display-5 mb-2">Contact WorldPulse News</h1>
+        <p class="lead text-secondary mb-0">Reach our editorial editors, corrections desk, or commercial partnerships team.</p>
+      </header>
+
+      <% const ok = flash('contact_success'); const err = flash('contact_error'); %>
+      <% if (ok) { %><div class="alert alert-success"><%= ok %></div><% } %>
+      <% if (err) { %><div class="alert alert-danger"><%= err %></div><% } %>
+
+      <form action="/contact" method="post" class="wpn-surface p-4">
+        <%- csrfField() %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="contactName">Full Name</label>
+            <input id="contactName" type="text" name="name" class="form-control" value="<%= old('name') %>" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" for="contactEmail">Email Address</label>
+            <input id="contactEmail" type="email" name="email" class="form-control" value="<%= old('email') %>" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="contactSubject">Subject</label>
+            <input id="contactSubject" type="text" name="subject" class="form-control" value="<%= old('subject') %>" placeholder="Editorial tip, correction, or advertising inquiry" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" for="contactMessage">Message</label>
+            <textarea id="contactMessage" name="message" rows="5" class="form-control" required><%= old('message') %></textarea>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary fw-semibold px-4">Send Message</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

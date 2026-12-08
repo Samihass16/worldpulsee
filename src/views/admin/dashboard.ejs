@@ -1,0 +1,150 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="font-serif fw-bold h3 mb-0">Editorial Dashboard</h1>
+    <p class="small text-muted mb-0">Real-time publication metrics, AI review queue, and news wire health.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/news-api" class="btn btn-outline-primary btn-sm fw-semibold">
+      <i class="bi bi-cloud-download me-1"></i>Discover Stories
+    </a>
+    <a href="/admin/articles/create" class="btn btn-primary btn-sm fw-semibold">
+      <i class="bi bi-plus-lg me-1"></i>New Article
+    </a>
+  </div>
+</div>
+
+<% if (isMemoryMode) { %>
+  <div class="alert alert-warning small mb-4">
+    <i class="bi bi-database-exclamation me-1"></i>
+    <strong>Serverless Ephemeral Mode:</strong> Running live on Vercel without a persistent database attached yet. Connect <code>POSTGRES_URL</code> (Neon/Vercel Postgres) or <code>MYSQL_URL</code> in Vercel Environment Variables to persist admin edits, comments, and subscribers.
+  </div>
+<% } %>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Total Articles</div>
+      <div class="fs-3 fw-bold mt-1"><%= Number(stats.total || 0).toLocaleString() %></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Published</div>
+      <div class="fs-3 fw-bold text-success mt-1"><%= Number(stats.published || 0).toLocaleString() %></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Pending Review</div>
+      <div class="fs-3 fw-bold text-warning mt-1"><%= Number(stats.pending_review || 0).toLocaleString() %></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Drafts</div>
+      <div class="fs-3 fw-bold mt-1"><%= Number(stats.drafts || 0).toLocaleString() %></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Total Pageviews</div>
+      <div class="fs-3 fw-bold text-primary mt-1"><%= Number(stats.total_views || 0).toLocaleString() %></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-2">
+    <div class="wpn-surface p-3 h-100">
+      <div class="small text-muted fw-semibold">Briefing Subscribers</div>
+      <div class="fs-3 fw-bold mt-1"><%= Number(subscriberCount || 0).toLocaleString() %></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="wpn-surface p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-hourglass-split me-1 text-warning"></i>Pending Editorial Review</h2>
+        <a href="/admin/articles?status=pending_review" class="small fw-semibold">View all</a>
+      </div>
+      <% if (!pendingArticles || !pendingArticles.length) { %>
+        <p class="small text-muted mb-0">No drafts currently awaiting review.</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Headline</th><th>Category</th><th>Author</th><th></th></tr></thead>
+            <tbody>
+              <% pendingArticles.forEach(function (pa) { %>
+                <tr>
+                  <td>
+                    <div class="fw-semibold small"><%= truncateText(pa.title, 60) %></div>
+                    <% if (pa.is_ai_assisted) { %><span class="badge text-bg-info">AI Draft</span><% } %>
+                  </td>
+                  <td class="small"><%= pa.category_name %></td>
+                  <td class="small"><%= pa.author_name %></td>
+                  <td class="text-end"><a href="/admin/articles/<%= pa.id %>/edit" class="btn btn-sm btn-outline-primary">Review</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="wpn-surface p-3">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-1 text-primary"></i>Most Popular Articles</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Article</th><th>Category</th><th class="text-end">Views</th></tr></thead>
+          <tbody>
+            <% (popularArticles || []).forEach(function (pop) { %>
+              <tr>
+                <td><a href="/article/<%= pop.slug %>" target="_blank" class="fw-semibold small"><%= truncateText(pop.title, 58) %></a></td>
+                <td class="small"><%= pop.category_name %></td>
+                <td class="text-end fw-bold small"><%= Number(pop.view_count || 0).toLocaleString() %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="wpn-surface p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-broadcast me-1 text-danger"></i>News API Status</h2>
+        <a href="/admin/news-api" class="small fw-semibold">Manage</a>
+      </div>
+      <% (newsSources || []).forEach(function (src) { %>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle">
+          <div>
+            <div class="fw-semibold small"><%= src.name %></div>
+            <div class="text-muted" style="font-size:0.75rem;">
+              Requests today: <%= src.requests_today %>/<%= src.rate_limit_per_day %>
+              <% if (src.last_fetched_at) { %> &bull; Last sync <%= timeAgo(src.last_fetched_at) %><% } %>
+            </div>
+          </div>
+          <span class="badge <%= src.is_enabled ? (src.last_status === 'error' ? 'text-bg-danger' : 'text-bg-success') : 'text-bg-secondary' %>">
+            <%= src.is_enabled ? src.last_status : 'disabled' %>
+          </span>
+        </div>
+      <% }); %>
+    </div>
+
+    <div class="wpn-surface p-3">
+      <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history me-1"></i>Recent Activity</h2>
+      <% if (!recentActivity || !recentActivity.length) { %>
+        <p class="small text-muted mb-0">No activity recorded yet.</p>
+      <% } else { %>
+        <div class="d-flex flex-column gap-2">
+          <% recentActivity.forEach(function (act) { %>
+            <div class="small pb-2 border-bottom border-secondary-subtle">
+              <div class="fw-semibold"><%= act.details || act.action %></div>
+              <div class="text-muted" style="font-size:0.74rem;"><%= act.user_name || 'System' %> &bull; <%= timeAgo(act.created_at) %></div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

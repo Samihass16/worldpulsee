@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="sciSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1d2e"/><stop offset="60%" stop-color="#164e63"/><stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#sciSky)"/>
+  <!-- Polar Horizon & Glaciers -->
+  <polygon points="0,360 190,260 360,340 540,245 730,335 960,275 960,390 0,390" fill="#e0f2fe" opacity="0.82"/>
+  <polygon points="120,390 310,285 450,390" fill="#bae6fd" opacity="0.6"/>
+  <rect x="0" y="385" width="960" height="155" fill="#082f49"/>
+  <!-- Research Vessel Silhouette -->
+  <polygon points="350,405 610,405 580,435 370,435" fill="#f97316"/>
+  <rect x="420" y="370" width="110" height="35" fill="#f8fafc"/>
+  <rect x="455" y="345" width="22" height="25" fill="#1e293b"/>
+  <line x1="466" y1="315" x2="466" y2="345" stroke="#f8fafc" stroke-width="3"/>
+</svg>

@@ -1,0 +1,93 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="font-serif fw-bold h3 mb-0">Articles (<%= Number(total).toLocaleString() %>)</h1>
+    <p class="small text-muted mb-0">Create, review, schedule, feature, and publish stories.</p>
+  </div>
+  <a href="/admin/articles/create" class="btn btn-primary btn-sm fw-semibold">
+    <i class="bi bi-plus-lg me-1"></i>New Article
+  </a>
+</div>
+
+<form action="/admin/articles" method="get" class="wpn-surface p-3 mb-4 row g-2 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label small fw-semibold">Search</label>
+    <input type="search" name="q" value="<%= filterQuery %>" class="form-control form-control-sm" placeholder="Title or summary...">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small fw-semibold">Status</label>
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All Statuses</option>
+      <% ['published', 'pending_review', 'draft', 'scheduled', 'archived'].forEach(function (st) { %>
+        <option value="<%= st %>" <%= filterStatus === st ? 'selected' : '' %>><%= st.replace('_', ' ') %></option>
+      <% }); %>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small fw-semibold">Category</label>
+    <select name="category_id" class="form-select form-select-sm">
+      <option value="0">All Categories</option>
+      <% (categories || []).forEach(function (c) { %>
+        <option value="<%= c.id %>" <%= Number(filterCategoryId) === Number(c.id) ? 'selected' : '' %>><%= c.name %></option>
+      <% }); %>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold">Apply</button>
+  </div>
+</form>
+
+<div class="wpn-surface p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Headline</th><th>Category</th><th>Status</th><th>Flags</th><th>Views</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <% (articles || []).forEach(function (a) { %>
+          <tr>
+            <td>
+              <div class="fw-semibold"><%= a.title %></div>
+              <div class="small text-muted">By <%= a.author_name %> &bull; <%= formatDate(a.published_at || a.updated_at) %></div>
+            </td>
+            <td class="small">
+              <%= a.category_name %>
+              <% if (a.subcategory_name) { %><div class="text-muted"><%= a.subcategory_name %></div><% } %>
+            </td>
+            <td>
+              <% const badgeClass = a.status === 'published' ? 'text-bg-success' : (a.status === 'pending_review' ? 'text-bg-warning' : (a.status === 'scheduled' ? 'text-bg-info' : 'text-bg-secondary')); %>
+              <span class="badge <%= badgeClass %>"><%= a.status.replace('_', ' ') %></span>
+            </td>
+            <td class="small">
+              <% if (a.is_breaking) { %><span class="badge text-bg-danger">Breaking</span><% } %>
+              <% if (a.is_featured) { %><span class="badge text-bg-primary">Featured</span><% } %>
+              <% if (a.is_ai_assisted) { %><span class="badge text-bg-info">AI</span><% } %>
+            </td>
+            <td class="small fw-semibold"><%= Number(a.view_count || 0).toLocaleString() %></td>
+            <td class="text-end text-nowrap">
+              <% if (a.status === 'published') { %>
+                <a href="/article/<%= a.slug %>" target="_blank" class="btn btn-sm btn-outline-secondary" title="View Live"><i class="bi bi-eye"></i></a>
+              <% } %>
+              <a href="/admin/articles/<%= a.id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+              <% if (hasRole(['admin', 'editor'])) { %>
+                <form action="/admin/articles/<%= a.id %>/delete" method="post" class="d-inline" onsubmit="return confirm('Delete this article permanently?');">
+                  <%- csrfField() %>
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (totalPages > 1) { %>
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      <% for (let p = 1; p <= totalPages; p++) { %>
+        <li class="page-item <%= p === page ? 'active' : '' %>">
+          <a class="page-link" href="/admin/articles?<%= new URLSearchParams({ status: filterStatus, category_id: String(filterCategoryId), q: filterQuery, page: String(p) }).toString() %>"><%= p %></a>
+        </li>
+      <% } %>
+    </ul>
+  </nav>
+<% } %>

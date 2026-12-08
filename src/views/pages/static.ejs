@@ -1,0 +1,16 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <header class="border-bottom border-secondary-subtle pb-3 mb-4">
+        <span class="wpn-cat-badge mb-2"><%= kicker || 'WorldPulse News' %></span>
+        <h1 class="font-serif fw-bold display-5 mb-2"><%= heading %></h1>
+        <% if (lead) { %>
+          <p class="lead text-secondary mb-0"><%= lead %></p>
+        <% } %>
+      </header>
+      <div class="wpn-article-body">
+        <%- bodyHtml %>
+      </div>
+    </div>
+  </div>
+</div>

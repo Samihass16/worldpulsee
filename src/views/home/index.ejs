@@ -1,0 +1,220 @@
+<%
+const subcatMap = {};
+(categoriesWithSubs || []).forEach(function (cat) {
+  subcatMap[cat.slug] = cat.subcategories || [];
+});
+%>
+<div class="container">
+  <%- ads.homepage_top || '' %>
+
+  <% if (heroPrimary) { %>
+  <section aria-label="Featured Headlines" class="mb-5">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <article class="wpn-hero-main h-100 d-flex flex-column">
+          <a href="/article/<%= heroPrimary.slug %>" class="wpn-media-16x9 d-block" tabindex="-1">
+            <img src="<%= heroPrimary.featured_image || '/assets/images/demo/diplomacy-summit.svg' %>"
+                 alt="<%= heroPrimary.title %>"
+                 width="960"
+                 height="540"
+                 onerror="this.onerror=null;this.src='/assets/images/demo/diplomacy-summit.svg';">
+          </a>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <a href="/category/<%= heroPrimary.category_slug %>"
+                 class="wpn-cat-badge <%= heroPrimary.is_breaking ? 'is-breaking' : '' %>">
+                <%= heroPrimary.is_breaking ? 'Breaking News' : heroPrimary.category_name %>
+              </a>
+              <% if (heroPrimary.subcategory_name) { %>
+                <span class="small fw-semibold text-muted"><%= heroPrimary.subcategory_name %></span>
+              <% } %>
+            </div>
+            <h1 class="wpn-hero-headline">
+              <a href="/article/<%= heroPrimary.slug %>"><%= heroPrimary.title %></a>
+            </h1>
+            <p class="wpn-hero-summary mb-3"><%= heroPrimary.summary %></p>
+            <div class="wpn-meta-line mt-auto pt-3 border-top border-secondary-subtle">
+              <span>By <a href="/author/<%= heroPrimary.author_slug %>" class="fw-semibold"><%= heroPrimary.source_name || heroPrimary.author_name %></a></span>
+              <span>&bull;</span>
+              <time datetime="<%= heroPrimary.published_at %>"><%= timeAgo(heroPrimary.published_at) %> &bull; <%= formatDate(heroPrimary.published_at, true) %></time>
+              <span>&bull;</span>
+              <span><%= heroPrimary.reading_time_minutes %> min read</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="col-lg-4 d-flex flex-column gap-4">
+        <% (heroSecondary || []).forEach(function (sec) { %>
+          <article class="wpn-hero-secondary flex-fill">
+            <a href="/article/<%= sec.slug %>" class="wpn-media-16x9 d-block" tabindex="-1">
+              <img src="<%= sec.featured_image || '/assets/images/demo/global-markets.svg' %>"
+                   alt="<%= sec.title %>"
+                   width="480"
+                   height="270"
+                   onerror="this.onerror=null;this.src='/assets/images/demo/global-markets.svg';">
+            </a>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex align-items-center gap-2">
+                <a href="/category/<%= sec.category_slug %>"
+                   class="wpn-cat-badge <%= sec.is_breaking ? 'is-breaking' : '' %>">
+                  <%= sec.category_name %>
+                </a>
+              </div>
+              <h2 class="wpn-card-title fs-5">
+                <a href="/article/<%= sec.slug %>"><%= sec.title %></a>
+              </h2>
+              <p class="wpn-card-summary small mb-2"><%= truncateText(sec.summary, 100) %></p>
+              <div class="wpn-meta-line mt-auto">
+                <span><%= sec.source_name || sec.author_name %></span>
+                <span>&bull;</span>
+                <time datetime="<%= sec.published_at %>"><%= timeAgo(sec.published_at) %> &bull; <%= formatDate(sec.published_at, true) %></time>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section aria-label="Latest International News and Trending" class="mb-5">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="wpn-section-header">
+          <h2 class="wpn-section-title">International News</h2>
+          <a href="/category/international" class="wpn-section-more">All International <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <% (subcatMap.international || []).forEach(function (sub) { %>
+            <a href="/category/international?sub=<%= sub.slug %>" class="wpn-subcat-pill"><%= sub.name %></a>
+          <% }); %>
+        </div>
+        <div class="row g-4">
+          <% (internationalNews || []).forEach(function (article) { %>
+            <div class="col-md-6">
+              <%- include('../partials/news_card', { article, showSummary: true }) %>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <aside class="col-lg-4" aria-label="Trending Stories and Sidebar">
+        <div class="wpn-section-header">
+          <h2 class="wpn-section-title">Trending Stories</h2>
+          <span class="small text-muted">Most Read</span>
+        </div>
+        <div class="wpn-surface p-3 mb-4">
+          <% if (!trendingNews || !trendingNews.length) { %>
+            <p class="small text-muted mb-0">Trending stories will appear as readers explore articles.</p>
+          <% } else { %>
+            <% trendingNews.forEach(function (trend, idx) { %>
+              <div class="wpn-trending-item">
+                <div class="wpn-trending-num"><%= idx + 1 %></div>
+                <div>
+                  <div class="small text-uppercase fw-bold text-muted" style="font-size:0.68rem; letter-spacing:0.06em;">
+                    <%= trend.category_name %>
+                  </div>
+                  <h3 class="h6 font-serif fw-bold mb-1">
+                    <a href="/article/<%= trend.slug %>"><%= trend.title %></a>
+                  </h3>
+                  <div class="wpn-meta-line">
+                    <span><i class="bi bi-eye me-1"></i><%= Number(trend.view_count || 0).toLocaleString() %> views</span>
+                    <span>&bull;</span>
+                    <span><%= timeAgo(trend.published_at) %></span>
+                  </div>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+        <%- ads.homepage_sidebar || '' %>
+      </aside>
+    </div>
+  </section>
+
+  <section aria-label="Sports News" class="mb-5">
+    <div class="wpn-section-header">
+      <h2 class="wpn-section-title">Sports</h2>
+      <a href="/category/sports" class="wpn-section-more">All Sports <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <% (subcatMap.sports || []).forEach(function (sub) { %>
+        <a href="/category/sports?sub=<%= sub.slug %>" class="wpn-subcat-pill"><%= sub.name %></a>
+      <% }); %>
+    </div>
+    <% if (sportsNews && sportsNews.length) { %>
+      <% const sportsLead = sportsNews[0]; const sportsRest = sportsNews.slice(1, 7); %>
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <%- include('../partials/news_card', { article: sportsLead, showSummary: true }) %>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <% sportsRest.forEach(function (article) { %>
+              <div class="col-sm-6 col-md-4">
+                <%- include('../partials/news_card', { article, showSummary: false }) %>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <section aria-label="Technology News" class="mb-5">
+    <div class="wpn-section-header">
+      <h2 class="wpn-section-title">Technology &amp; Innovation</h2>
+      <a href="/category/technology" class="wpn-section-more">All Technology <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <% (subcatMap.technology || []).forEach(function (sub) { %>
+        <a href="/category/technology?sub=<%= sub.slug %>" class="wpn-subcat-pill"><%= sub.name %></a>
+      <% }); %>
+    </div>
+    <div class="row g-4">
+      <% (techNews || []).forEach(function (article) { %>
+        <div class="col-md-6 col-lg-4">
+          <%- include('../partials/news_card', { article, showSummary: true }) %>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <section aria-label="General News" class="mb-5">
+    <div class="wpn-section-header">
+      <h2 class="wpn-section-title">Business, Science &amp; Society</h2>
+      <a href="/category/general" class="wpn-section-more">All General <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <% (subcatMap.general || []).forEach(function (sub) { %>
+        <a href="/category/general?sub=<%= sub.slug %>" class="wpn-subcat-pill"><%= sub.name %></a>
+      <% }); %>
+    </div>
+    <div class="row g-4">
+      <% (generalNews || []).forEach(function (article) { %>
+        <div class="col-md-6 col-lg-4">
+          <%- include('../partials/news_card', { article, showSummary: true }) %>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <% if (moreDispatches && moreDispatches.length) { %>
+  <section aria-label="Latest Global Dispatches" class="mb-5">
+    <div class="wpn-section-header">
+      <h2 class="wpn-section-title">Latest Global Dispatches</h2>
+      <a href="/search" class="wpn-section-more">Search All Stories <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      <% moreDispatches.forEach(function (article) { %>
+        <div class="col-sm-6 col-lg-3">
+          <%- include('../partials/news_card', { article, showSummary: false }) %>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<%- include('../partials/newsletter') %>

@@ -1,0 +1,64 @@
+<%
+const siteName = siteSettings.site_name || 'WorldPulse News';
+const siteTagline = siteSettings.site_tagline || 'The World. In Focus.';
+const siteDesc = siteSettings.site_description || 'Independent international news, analysis, and verified dispatches.';
+%>
+<div class="container">
+  <%- ads.footer_banner || '' %>
+</div>
+
+<footer class="wpn-footer py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="wpn-brand-wordmark fs-3 mb-2">World<span>Pulse</span> News</div>
+        <div class="small text-uppercase fw-bold text-muted mb-2" style="letter-spacing:0.12em;"><%= siteTagline %></div>
+        <p class="small mb-3"><%= siteDesc %></p>
+        <div class="d-flex gap-3 fs-5">
+          <a href="<%= siteSettings.social_x || '#' %>" aria-label="WorldPulse on X" rel="noopener noreferrer"><i class="bi bi-twitter-x"></i></a>
+          <a href="<%= siteSettings.social_facebook || '#' %>" aria-label="WorldPulse on Facebook" rel="noopener noreferrer"><i class="bi bi-facebook"></i></a>
+          <a href="<%= siteSettings.social_linkedin || '#' %>" aria-label="WorldPulse on LinkedIn" rel="noopener noreferrer"><i class="bi bi-linkedin"></i></a>
+          <a href="<%= siteSettings.social_youtube || '#' %>" aria-label="WorldPulse on YouTube" rel="noopener noreferrer"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="wpn-footer-heading">News Desks</div>
+        <ul class="wpn-footer-links">
+          <li><a href="/breaking-news">Breaking News</a></li>
+          <li><a href="/category/international">International</a></li>
+          <li><a href="/category/sports">Sports</a></li>
+          <li><a href="/category/technology">Technology</a></li>
+          <li><a href="/category/general">General &amp; Business</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="wpn-footer-heading">Publication</div>
+        <ul class="wpn-footer-links">
+          <li><a href="/about">About WorldPulse News</a></li>
+          <li><a href="/editorial-policy">Editorial Policy</a></li>
+          <li><a href="/advertise">Advertise With Us</a></li>
+          <li><a href="/contact">Contact the Newsroom</a></li>
+        </ul>
+      </div>
+
+      <div class="col-md-4 col-lg-3">
+        <div class="wpn-footer-heading">Trust &amp; Legal</div>
+        <ul class="wpn-footer-links">
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/terms-of-service">Terms of Service</a></li>
+          <li><a href="/sitemap.xml">XML Sitemap</a></li>
+          <li><a href="/news-sitemap.xml">Google News Sitemap</a></li>
+          <li><a href="/admin">Editorial Admin</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="my-4 border-secondary-subtle">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+      <div>&copy; <%= new Date().getFullYear() %> <%= siteName %>. All rights reserved.</div>
+      <div>Powered by live verified international wire APIs.</div>
+    </div>
+  </div>
+</footer>

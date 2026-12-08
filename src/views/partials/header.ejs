@@ -1,0 +1,88 @@
+<%
+const siteName = siteSettings.site_name || 'WorldPulse News';
+const siteTagline = siteSettings.site_tagline || 'The World. In Focus.';
+const siteLogo = siteSettings.site_logo || '';
+const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+%>
+<div class="wpn-utility-bar py-1 d-none d-md-block">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <span><i class="bi bi-calendar3 me-1"></i><%= todayStr %></span>
+      <span class="opacity-50">|</span>
+      <span>Editions: US &bull; UK &bull; Canada &bull; Australia &bull; Europe</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <a href="/editorial-policy">Editorial Standards</a>
+      <a href="/#newsletter-section">Briefings</a>
+    </div>
+  </div>
+</div>
+
+<header class="wpn-header">
+  <nav class="navbar navbar-expand-lg py-2" aria-label="Primary Navigation">
+    <div class="container">
+      <a class="wpn-brand me-3" href="/">
+        <% if (siteLogo) { %>
+          <img src="<%= siteLogo %>" alt="<%= siteName %>" height="34">
+        <% } %>
+        <span class="wpn-brand-wordmark">World<span>Pulse</span> News</span>
+        <span class="wpn-brand-tagline d-none d-xl-inline"><%= siteTagline %></span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 d-lg-none">
+        <a href="/search" class="wpn-theme-btn" aria-label="Search stories">
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="wpn-theme-btn" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
+          <i class="bi bi-sun-fill wpn-icon-sun" aria-hidden="true"></i>
+          <i class="bi bi-moon-stars-fill wpn-icon-moon" aria-hidden="true"></i>
+        </button>
+        <button class="navbar-toggler border-secondary-subtle" type="button" data-bs-toggle="collapse" data-bs-target="#wpnMainNavbar" aria-controls="wpnMainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+          <i class="bi bi-list fs-4 text-body"></i>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse" id="wpnMainNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1 mt-3 mt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link wpn-nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link wpn-nav-link nav-breaking <%= currentPath === '/breaking-news' ? 'active' : '' %>" href="/breaking-news">
+              <i class="bi bi-broadcast me-1"></i>Breaking
+            </a>
+          </li>
+          <% (navCategories || []).forEach(function (cat) { %>
+            <% if (cat.slug === 'breaking-news') return; %>
+            <% const catHref = '/category/' + cat.slug; %>
+            <li class="nav-item">
+              <a class="nav-link wpn-nav-link <%= currentPath === catHref ? 'active' : '' %>" href="<%= catHref %>"><%= cat.name %></a>
+            </li>
+          <% }); %>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          <form class="wpn-search-box flex-grow-1" action="/search" method="get" role="search">
+            <input id="wpnHeaderSearchInput"
+                   class="wpn-search-input w-100"
+                   type="search"
+                   name="q"
+                   value="<%= query.q || '' %>"
+                   placeholder="Search stories, topics..."
+                   aria-label="Search WorldPulse News"
+                   autocomplete="off">
+            <button class="wpn-search-submit" type="submit" aria-label="Submit search">
+              <i class="bi bi-search"></i>
+            </button>
+            <div id="wpnSearchSuggest" class="wpn-search-suggest" role="listbox" aria-label="Search suggestions"></div>
+          </form>
+
+          <button type="button" class="wpn-theme-btn d-none d-lg-inline-flex" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">
+            <i class="bi bi-sun-fill wpn-icon-sun" aria-hidden="true"></i>
+            <i class="bi bi-moon-stars-fill wpn-icon-moon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

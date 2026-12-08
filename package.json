@@ -1,0 +1,25 @@
+{
+  "name": "worldpulse-news",
+  "version": "2.0.0",
+  "description": "WorldPulse News — International Digital Newspaper Platform (Node.js + Express + EJS for Vercel)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node database/seed.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "fast-xml-parser": "^4.5.3",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.12.0",
+    "pg": "^8.13.1"
+  }
+}

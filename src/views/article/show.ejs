@@ -1,0 +1,246 @@
+<%
+const shareUrl = absoluteUrl('/article/' + article.slug);
+const shareTitle = article.title;
+%>
+<div class="container">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      <li class="breadcrumb-item"><a href="/category/<%= article.category_slug %>"><%= article.category_name %></a></li>
+      <% if (article.subcategory_name) { %>
+        <li class="breadcrumb-item"><a href="/category/<%= article.category_slug %>?sub=<%= article.subcategory_slug %>"><%= article.subcategory_name %></a></li>
+      <% } %>
+      <li class="breadcrumb-item active" aria-current="page"><%= truncateText(article.title, 55) %></li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <div class="col-lg-8">
+      <article id="wpnArticleContent">
+        <header class="wpn-article-header">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="/category/<%= article.category_slug %>"
+               class="wpn-cat-badge <%= article.is_breaking ? 'is-breaking' : '' %>">
+              <%= article.is_breaking ? 'Breaking News' : article.category_name %>
+            </a>
+            <% if (article.subcategory_name) { %>
+              <a href="/category/<%= article.category_slug %>?sub=<%= article.subcategory_slug %>" class="wpn-subcat-pill">
+                <%= article.subcategory_name %>
+              </a>
+            <% } %>
+            <% if (article.is_developing) { %>
+              <span class="badge text-bg-warning">Developing Story</span>
+            <% } %>
+          </div>
+
+          <h1 class="wpn-article-h1"><%= article.title %></h1>
+
+          <% if (article.subtitle) { %>
+            <p class="wpn-article-subtitle"><%= article.subtitle %></p>
+          <% } %>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-3 border-top border-bottom border-secondary-subtle">
+            <div class="wpn-meta-line">
+              <span>By <a href="/author/<%= article.author_slug %>" class="fw-bold text-decoration-underline"><%= article.source_name || article.author_name %></a></span>
+              <span>&bull;</span>
+              <time datetime="<%= article.published_at %>">Published <%= formatFullDate(article.published_at) %></time>
+              <span>&bull;</span>
+              <span><i class="bi bi-clock me-1"></i><%= article.reading_time_minutes %> min read</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2" aria-label="Share article">
+              <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer"
+                 href="https://twitter.com/intent/tweet?url=<%= encodeURIComponent(shareUrl) %>&text=<%= encodeURIComponent(shareTitle) %>"
+                 aria-label="Share on X"><i class="bi bi-twitter-x"></i></a>
+              <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer"
+                 href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(shareUrl) %>"
+                 aria-label="Share on Facebook"><i class="bi bi-facebook"></i></a>
+              <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer"
+                 href="https://www.linkedin.com/sharing/share-offsite/?url=<%= encodeURIComponent(shareUrl) %>"
+                 aria-label="Share on LinkedIn"><i class="bi bi-linkedin"></i></a>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-url="<%= shareUrl %>">
+                <i class="bi bi-link-45deg"></i> Copy
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <%- ads.article_top || '' %>
+
+        <% if (article.featured_image) { %>
+          <figure class="wpn-article-figure">
+            <img src="<%= article.featured_image %>" alt="<%= article.title %>" width="960" height="540"
+                 onerror="this.onerror=null;this.src='/assets/images/demo/diplomacy-summit.svg';">
+            <% if (article.image_caption || article.image_attribution) { %>
+              <figcaption class="wpn-article-figcaption">
+                <%= article.image_caption || '' %>
+                <% if (article.image_attribution) { %>
+                  <span class="ms-2 fw-semibold"><%= article.image_attribution %></span>
+                <% } %>
+              </figcaption>
+            <% } %>
+          </figure>
+        <% } %>
+
+        <div class="wpn-article-body">
+          <%- bodyFirstHalf %>
+        </div>
+
+        <% if (bodySecondHalf) { %>
+          <%- ads.article_middle || '' %>
+          <div class="wpn-article-body">
+            <%- bodySecondHalf %>
+          </div>
+        <% } %>
+
+        <% if (article.source_name || article.is_ai_assisted) { %>
+          <div class="wpn-surface p-4 my-4">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+              <div>
+                <div class="fw-bold mb-1"><i class="bi bi-shield-check me-1 text-primary"></i>Source &amp; Editorial Attribution</div>
+                <% if (article.source_name) { %>
+                  <div class="small text-secondary">Originating wire report by <strong><%= article.source_name %></strong>.</div>
+                <% } %>
+                <% if (article.is_ai_assisted) { %>
+                  <div class="small text-muted mt-1">An AI editorial assistant helped structure the initial briefing from verified source data; reviewed by a WorldPulse News editor.</div>
+                <% } %>
+              </div>
+              <% if (article.source_url) { %>
+                <a href="<%= article.source_url %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm fw-semibold text-nowrap">
+                  Read Full Report at <%= article.source_name || 'Source' %> <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (relatedArticles && relatedArticles.length) { %>
+          <section class="my-4" aria-label="More in <%= article.category_name %>">
+            <div class="wpn-section-header">
+              <h2 class="wpn-section-title h5">More From <%= article.category_name %></h2>
+              <a href="/category/<%= article.category_slug %>" class="wpn-section-more">View Desk <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-3">
+              <% relatedArticles.slice(0, 4).forEach(function (relCard) { %>
+                <div class="col-md-6">
+                  <%- include('../partials/news_card', { article: relCard, showSummary: true }) %>
+                </div>
+              <% }); %>
+            </div>
+          </section>
+        <% } %>
+
+        <% if (tags && tags.length) { %>
+          <div class="d-flex flex-wrap align-items-center gap-2 my-4">
+            <span class="small fw-bold text-uppercase text-muted me-1">Topics:</span>
+            <% tags.forEach(function (tag) { %>
+              <a href="/search?q=<%= encodeURIComponent(tag.name) %>" class="wpn-subcat-pill">#<%= tag.name %></a>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <div class="wpn-surface p-4 my-4 d-flex flex-column flex-sm-row gap-3 align-items-start">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width:56px;height:56px;">
+            <%= String(article.author_name || 'W').slice(0, 1).toUpperCase() %>
+          </div>
+          <div>
+            <div class="small text-uppercase fw-bold text-muted">About the Journalist</div>
+            <h2 class="h5 fw-bold mb-1">
+              <a href="/author/<%= article.author_slug %>"><%= article.author_name %></a>
+            </h2>
+            <% if (article.author_title) { %>
+              <div class="small text-muted mb-2"><%= article.author_title %></div>
+            <% } %>
+            <p class="small mb-0 text-secondary"><%= article.author_bio || 'Correspondent covering international affairs for WorldPulse News.' %></p>
+          </div>
+        </div>
+
+        <%- ads.article_bottom || '' %>
+
+        <section id="comments" class="mt-5 pt-4 border-top border-secondary-subtle">
+          <h2 class="font-serif fw-bold h4 mb-3">Reader Discussion (<%= (comments || []).length %>)</h2>
+          <% const cOk = flash('comment_success'); const cErr = flash('comment_error'); %>
+          <% if (cOk) { %><div class="alert alert-success"><%= cOk %></div><% } %>
+          <% if (cErr) { %><div class="alert alert-danger"><%= cErr %></div><% } %>
+
+          <form action="/article/<%= article.slug %>/comment" method="post" class="wpn-surface p-4 mb-4">
+            <%- csrfField() %>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold" for="cName">Your Name</label>
+                <input id="cName" type="text" name="author_name" class="form-control" value="<%= old('author_name') %>" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold" for="cEmail">Email (not published)</label>
+                <input id="cEmail" type="email" name="author_email" class="form-control" value="<%= old('author_email') %>" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold" for="cBody">Comment</label>
+                <textarea id="cBody" name="body" rows="3" class="form-control" placeholder="Share a thoughtful perspective..." required><%= old('body') %></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-sm fw-semibold">Submit Comment for Review</button>
+              </div>
+            </div>
+          </form>
+
+          <% (comments || []).forEach(function (cm) { %>
+            <div class="border-bottom border-secondary-subtle py-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong><%= cm.author_name %></strong>
+                <span class="small text-muted"><%= formatFullDate(cm.created_at) %></span>
+              </div>
+              <p class="mb-0 text-secondary"><%- e(cm.body).replace(/\n/g, '<br>') %></p>
+            </div>
+          <% }); %>
+        </section>
+      </article>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="sticky-lg-top" style="top: 84px;">
+        <%- ads.article_sidebar || ads.homepage_sidebar || '' %>
+
+        <% if (relatedArticles && relatedArticles.length) { %>
+          <div class="wpn-section-header">
+            <h2 class="wpn-section-title h5">Related Coverage</h2>
+          </div>
+          <div class="d-flex flex-column gap-3 mb-4">
+            <% relatedArticles.forEach(function (rel) { %>
+              <div class="wpn-surface p-3">
+                <div class="small fw-bold text-uppercase text-primary mb-1"><%= rel.category_name %></div>
+                <h3 class="h6 font-serif fw-bold mb-1">
+                  <a href="/article/<%= rel.slug %>"><%= rel.title %></a>
+                </h3>
+                <div class="wpn-meta-line">
+                  <span><%= formatDate(rel.published_at) %></span>
+                  <span>&bull;</span>
+                  <span><%= rel.reading_time_minutes %> min read</span>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <div class="wpn-section-header">
+          <h2 class="wpn-section-title h5">Most Read</h2>
+        </div>
+        <div class="wpn-surface p-3">
+          <% (trendingNews || []).forEach(function (tr, idx) { %>
+            <div class="wpn-trending-item">
+              <div class="wpn-trending-num"><%= idx + 1 %></div>
+              <div>
+                <h3 class="h6 font-serif fw-bold mb-1">
+                  <a href="/article/<%= tr.slug %>"><%= tr.title %></a>
+                </h3>
+                <div class="wpn-meta-line">
+                  <span><%= Number(tr.view_count || 0).toLocaleString() %> views</span>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

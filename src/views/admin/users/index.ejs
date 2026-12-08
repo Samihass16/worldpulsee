@@ -1,0 +1,70 @@
+<h1 class="font-serif fw-bold h3 mb-4">Editorial Team &amp; Role Permissions</h1>
+
+<div class="wpn-surface p-4 mb-4">
+  <h2 class="h6 fw-bold mb-3">Create New Team Member</h2>
+  <form action="/admin/users/store" method="post" class="row g-2">
+    <%- csrfField() %>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Full Name *</label>
+      <input type="text" name="name" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Email *</label>
+      <input type="email" name="email" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Password (min 8) *</label>
+      <input type="password" name="password" class="form-control form-control-sm" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Role *</label>
+      <select name="role_id" class="form-select form-select-sm">
+        <% (roles || []).forEach(function (r) { %>
+          <option value="<%= r.id %>"><%= r.name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Newsroom Title</label>
+      <input type="text" name="title" class="form-control form-control-sm" placeholder="Senior Correspondent">
+    </div>
+    <div class="col-12 text-end mt-2">
+      <button type="submit" class="btn btn-primary btn-sm fw-semibold">Create Account</button>
+    </div>
+  </form>
+</div>
+
+<div class="wpn-surface p-3">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Journalist / Staff</th><th>Email</th><th>Articles</th><th>Role &amp; Status</th><th class="text-end">Update</th></tr></thead>
+      <tbody>
+        <% (users || []).forEach(function (u) { %>
+          <tr>
+            <td>
+              <div class="fw-semibold"><%= u.name %></div>
+              <div class="small text-muted"><%= u.title || '' %></div>
+            </td>
+            <td class="small"><%= u.email %></td>
+            <td class="small"><%= u.article_count %></td>
+            <td colspan="2">
+              <form action="/admin/users/<%= u.id %>/update" method="post" class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+                <%- csrfField() %>
+                <select name="role_id" class="form-select form-select-sm" style="width:auto;">
+                  <% (roles || []).forEach(function (r) { %>
+                    <option value="<%= r.id %>" <%= Number(u.role_id) === Number(r.id) ? 'selected' : '' %>><%= r.name %></option>
+                  <% }); %>
+                </select>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="is_active" value="1" <%= u.is_active ? 'checked' : '' %>>
+                  <label class="form-check-label small">Active</label>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>

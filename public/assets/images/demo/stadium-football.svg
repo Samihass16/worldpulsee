@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <defs>
+    <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#090d16"/><stop offset="65%" stop-color="#162238"/><stop offset="100%" stop-color="#0b3b24"/>
+    </linearGradient>
+    <radialGradient id="spot1" cx="22%" cy="18%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spot2" cx="78%" cy="18%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#skyS)"/>
+  <rect width="960" height="540" fill="url(#spot1)"/>
+  <rect width="960" height="540" fill="url(#spot2)"/>
+  <!-- Stadium Bowl -->
+  <path d="M40 310 Q480 210 920 310 L960 540 L0 540 Z" fill="#111827" opacity="0.85"/>
+  <path d="M90 320 Q480 235 870 320" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="3"/>
+  <!-- Floodlight Towers -->
+  <rect x="175" y="75" width="70" height="24" rx="4" fill="#f8fafc" opacity="0.9"/>
+  <rect x="715" y="75" width="70" height="24" rx="4" fill="#f8fafc" opacity="0.9"/>
+  <!-- Pitch -->
+  <polygon points="80,540 240,355 720,355 880,540" fill="#15803d"/>
+  <polygon points="150,540 280,355 400,355 320,540" fill="#166534" opacity="0.5"/>
+  <polygon points="480,540 480,355 600,355 640,540" fill="#166534" opacity="0.5"/>
+  <line x1="240" y1="355" x2="720" y2="355" stroke="#bbf7d0" stroke-width="2" opacity="0.7"/>
+  <ellipse cx="480" cy="445" rx="95" ry="34" fill="none" stroke="#dcfce7" stroke-width="2.5" opacity="0.75"/>
+  <line x1="480" y1="355" x2="480" y2="540" stroke="#dcfce7" stroke-width="2" opacity="0.7"/>
+</svg>

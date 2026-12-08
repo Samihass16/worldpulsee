@@ -1,0 +1,105 @@
+<div class="container">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <header class="mb-4 pb-3 border-bottom border-secondary-subtle">
+        <h1 class="font-serif fw-bold h2 mb-3">Search WorldPulse News</h1>
+        <form action="/search" method="get" class="row g-2">
+          <div class="col-md-6">
+            <input type="search" name="q" value="<%= query %>" class="form-control" placeholder="Search any global news topic, headline, or category..." aria-label="Search query">
+          </div>
+          <div class="col-md-3">
+            <select name="category" class="form-select" aria-label="Filter by category">
+              <option value="">All Categories</option>
+              <% (categories || []).forEach(function (c) { %>
+                <option value="<%= c.slug %>" <%= activeCategory === c.slug ? 'selected' : '' %>><%= c.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="bi bi-search me-1"></i>Search Global News
+            </button>
+          </div>
+        </form>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+          <span class="small text-muted fw-semibold">Quick Topics:</span>
+          <% ['Artificial Intelligence', 'Champions League', 'Economy', 'Climate', 'Cybersecurity', 'Formula 1', 'Space'].forEach(function (topic) { %>
+            <a href="/search?q=<%= encodeURIComponent(topic) %>" class="wpn-subcat-pill"><%= topic %></a>
+          <% }); %>
+        </div>
+      </header>
+
+      <% if (!query) { %>
+        <div class="wpn-surface p-5 text-center">
+          <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+          <h2 class="h5 fw-bold">Search Published &amp; Live API Coverage</h2>
+          <p class="text-muted mb-0">Enter any keyword above to search our archive and pull matching live global news dispatches automatically.</p>
+        </div>
+      <% } else if (!results || !results.length) { %>
+        <div class="wpn-surface p-5 text-center">
+          <i class="bi bi-journal-x fs-1 text-muted d-block mb-2"></i>
+          <h2 class="h5 fw-bold">No stories found for "<%= query %>"</h2>
+          <p class="text-muted mb-3">Try broader keywords, check your spelling, or browse one of our main news desks.</p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="/category/international" class="wpn-subcat-pill">International</a>
+            <a href="/category/sports" class="wpn-subcat-pill">Sports</a>
+            <a href="/category/technology" class="wpn-subcat-pill">Technology</a>
+            <a href="/category/general" class="wpn-subcat-pill">General</a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <p class="small text-muted mb-0">
+            Showing <strong><%= Number(totalResults).toLocaleString() %></strong> result<%= totalResults === 1 ? '' : 's' %> for <strong>"<%= query %>"</strong>
+            <% if (liveSynced > 0) { %>
+              <span class="badge text-bg-success ms-1">+<%= liveSynced %> live API stories added</span>
+            <% } %>
+          </p>
+          <a href="/search?<%= new URLSearchParams({ q: query, category: activeCategory || '', live: '1' }).toString() %>" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-arrow-repeat me-1"></i>Refresh from Live APIs
+          </a>
+        </div>
+        <div class="row g-4">
+          <% results.forEach(function (article) { %>
+            <div class="col-md-6">
+              <%- include('../partials/news_card', { article, showSummary: true }) %>
+            </div>
+          <% }); %>
+        </div>
+
+        <% if (totalPages > 1) { %>
+          <nav aria-label="Search pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+              <% for (let p = 1; p <= totalPages; p++) { %>
+                <li class="page-item <%= p === page ? 'active' : '' %>">
+                  <a class="page-link" href="/search?<%= new URLSearchParams({ q: query, category: activeCategory || '', page: String(p) }).toString() %>"><%= p %></a>
+                </li>
+              <% } %>
+            </ul>
+          </nav>
+        <% } %>
+      <% } %>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="wpn-section-header">
+        <h2 class="wpn-section-title h5">Trending Stories</h2>
+      </div>
+      <div class="wpn-surface p-3">
+        <% (trendingNews || []).forEach(function (trend, idx) { %>
+          <div class="wpn-trending-item">
+            <div class="wpn-trending-num"><%= idx + 1 %></div>
+            <div>
+              <h3 class="h6 font-serif fw-bold mb-1">
+                <a href="/article/<%= trend.slug %>"><%= trend.title %></a>
+              </h3>
+              <div class="wpn-meta-line">
+                <span><%= Number(trend.view_count || 0).toLocaleString() %> views</span>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </aside>
+  </div>
+</div>

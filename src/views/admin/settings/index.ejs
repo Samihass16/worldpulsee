@@ -1,0 +1,76 @@
+<h1 class="font-serif fw-bold h3 mb-4">Website &amp; Integration Settings</h1>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form action="/admin/settings/update" method="post" enctype="multipart/form-data" class="wpn-surface p-4">
+      <%- csrfField() %>
+      <h2 class="h6 fw-bold mb-3">Publication Identity</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Website Title</label>
+          <input type="text" name="site_name" class="form-control" value="<%= settings.site_name || 'WorldPulse News' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Tagline</label>
+          <input type="text" name="site_tagline" class="form-control" value="<%= settings.site_tagline || 'The World. In Focus.' %>">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Website Description (SEO)</label>
+          <textarea name="site_description" rows="2" class="form-control"><%= settings.site_description || '' %></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Default Theme</label>
+          <select name="default_theme" class="form-select">
+            <% const dt = settings.default_theme || 'system'; %>
+            <option value="system" <%= dt === 'system' ? 'selected' : '' %>>Respect OS Preference</option>
+            <option value="light" <%= dt === 'light' ? 'selected' : '' %>>Light Mode</option>
+            <option value="dark" <%= dt === 'dark' ? 'selected' : '' %>>Dark Mode</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Upload Website Logo</label>
+          <input type="file" name="site_logo_file" class="form-control" accept="image/*">
+        </div>
+      </div>
+
+      <h2 class="h6 fw-bold mb-3">Advertising &amp; Social Channels</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Google AdSense Publisher ID</label>
+          <input type="text" name="adsense_publisher_id" class="form-control" placeholder="ca-pub-xxxxxxxxxxxxxxxx" value="<%= settings.adsense_publisher_id || '' %>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">X (Twitter) URL</label>
+          <input type="url" name="social_x" class="form-control" value="<%= settings.social_x || '' %>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Facebook URL</label>
+          <input type="url" name="social_facebook" class="form-control" value="<%= settings.social_facebook || '' %>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">LinkedIn URL</label>
+          <input type="url" name="social_linkedin" class="form-control" value="<%= settings.social_linkedin || '' %>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">YouTube URL</label>
+          <input type="url" name="social_youtube" class="form-control" value="<%= settings.social_youtube || '' %>">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary fw-semibold px-4">Save Settings</button>
+    </form>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="wpn-surface p-4">
+      <h2 class="h6 fw-bold mb-3">Environment API Key Status</h2>
+      <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+        <li class="d-flex justify-content-between"><span>FreeNewsAPI.io</span><span class="badge <%= envStatus.freenews ? 'text-bg-success' : 'text-bg-secondary' %>"><%= envStatus.freenews ? 'Configured' : 'Key Not Set' %></span></li>
+        <li class="d-flex justify-content-between"><span>GNews API</span><span class="badge <%= envStatus.gnews ? 'text-bg-success' : 'text-bg-secondary' %>"><%= envStatus.gnews ? 'Configured' : 'Key Not Set' %></span></li>
+        <li class="d-flex justify-content-between"><span>NewsAPI.org</span><span class="badge <%= envStatus.newsapi ? 'text-bg-success' : 'text-bg-secondary' %>"><%= envStatus.newsapi ? 'Configured' : 'Key Not Set' %></span></li>
+        <li class="d-flex justify-content-between"><span>Global Wire APIs</span><span class="badge text-bg-success">Active (Keyless)</span></li>
+        <li class="d-flex justify-content-between"><span>AI Drafting (<%= envStatus.ai_provider.toUpperCase() %>)</span><span class="badge <%= envStatus.ai ? 'text-bg-success' : 'text-bg-warning' %>"><%= envStatus.ai ? 'Live Key Active' : 'Template Mode' %></span></li>
+      </ul>
+    </div>
+  </div>
+</div>

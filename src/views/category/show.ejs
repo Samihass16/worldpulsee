@@ -1,0 +1,135 @@
+<div class="container">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= category.name %></li>
+    </ol>
+  </nav>
+
+  <header class="border-bottom border-2 pb-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <span class="wpn-cat-badge mb-2" style="background-color:<%= category.accent_color || '#124076' %>;">Desk</span>
+        <h1 class="font-serif fw-bold display-5 mb-1"><%= category.name %></h1>
+        <% if (category.description) { %>
+          <p class="text-secondary mb-0" style="max-width: 68ch;"><%= category.description %></p>
+        <% } %>
+      </div>
+
+      <form action="<%= catUrl %>" method="get" class="d-flex gap-2">
+        <% if (activeSub) { %>
+          <input type="hidden" name="sub" value="<%= activeSub %>">
+        <% } %>
+        <input type="search" name="filter" value="<%= filterQuery || '' %>" class="form-control form-control-sm" placeholder="Filter in <%= category.name %>...">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+      </form>
+    </div>
+
+    <% if (subcategories && subcategories.length) { %>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="<%= catUrl %>" class="wpn-subcat-pill <%= !activeSub ? 'active' : '' %>">All <%= category.name %></a>
+        <% subcategories.forEach(function (sub) { %>
+          <a href="<%= catUrl %>?sub=<%= sub.slug %>"
+             class="wpn-subcat-pill <%= activeSub === sub.slug ? 'active' : '' %>">
+            <%= sub.name %>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </header>
+
+  <%- ads.category_top || '' %>
+
+  <% if (featuredArticle) { %>
+    <section class="mb-5" aria-label="Featured story in <%= category.name %>">
+      <article class="wpn-hero-main">
+        <div class="row g-0 align-items-stretch">
+          <div class="col-lg-7">
+            <a href="/article/<%= featuredArticle.slug %>" class="wpn-media-16x9 d-block h-100">
+              <img src="<%= featuredArticle.featured_image || '/assets/images/demo/diplomacy-summit.svg' %>"
+                   alt="<%= featuredArticle.title %>" width="800" height="450"
+                   onerror="this.onerror=null;this.src='/assets/images/demo/diplomacy-summit.svg';">
+            </a>
+          </div>
+          <div class="col-lg-5 p-4 d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="wpn-cat-badge <%= featuredArticle.is_breaking ? 'is-breaking' : '' %>">Lead Story</span>
+              <% if (featuredArticle.subcategory_name) { %>
+                <span class="small fw-semibold text-muted"><%= featuredArticle.subcategory_name %></span>
+              <% } %>
+            </div>
+            <h2 class="font-serif fw-bold h2 mb-3">
+              <a href="/article/<%= featuredArticle.slug %>"><%= featuredArticle.title %></a>
+            </h2>
+            <p class="text-secondary flex-grow-1"><%= featuredArticle.summary %></p>
+            <div class="wpn-meta-line pt-3 border-top border-secondary-subtle">
+              <a href="/author/<%= featuredArticle.author_slug %>" class="fw-semibold"><%= featuredArticle.source_name || featuredArticle.author_name %></a>
+              <span>&bull;</span>
+              <time datetime="<%= featuredArticle.published_at %>"><%= timeAgo(featuredArticle.published_at) %> &bull; <%= formatDate(featuredArticle.published_at, true) %></time>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  <% } %>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <% if ((!articles || !articles.length) && !featuredArticle) { %>
+        <div class="wpn-surface p-5 text-center">
+          <i class="bi bi-newspaper fs-1 text-muted d-block mb-2"></i>
+          <h2 class="h5 fw-bold">No stories match this filter yet</h2>
+          <p class="text-muted mb-3">Check back soon or clear your active filter.</p>
+          <a href="<%= catUrl %>" class="btn btn-primary btn-sm">View All Stories</a>
+        </div>
+      <% } else { %>
+        <div class="row g-4">
+          <% (articles || []).forEach(function (article) { %>
+            <div class="col-md-6">
+              <%- include('../partials/news_card', { article, showSummary: true }) %>
+            </div>
+          <% }); %>
+        </div>
+
+        <% if (totalPages > 1) { %>
+          <nav aria-label="Category pagination" class="mt-5">
+            <ul class="pagination justify-content-center">
+              <% for (let p = 1; p <= totalPages; p++) { %>
+                <% const params = new URLSearchParams({ page: String(p) });
+                   if (activeSub) params.set('sub', activeSub);
+                   if (filterQuery) params.set('filter', filterQuery); %>
+                <li class="page-item <%= p === page ? 'active' : '' %>">
+                  <a class="page-link" href="<%= catUrl %>?<%= params.toString() %>"><%= p %></a>
+                </li>
+              <% } %>
+            </ul>
+          </nav>
+        <% } %>
+      <% } %>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="wpn-section-header">
+        <h2 class="wpn-section-title h5">Trending Now</h2>
+      </div>
+      <div class="wpn-surface p-3 mb-4">
+        <% (trendingNews || []).forEach(function (trend, idx) { %>
+          <div class="wpn-trending-item">
+            <div class="wpn-trending-num"><%= idx + 1 %></div>
+            <div>
+              <h3 class="h6 font-serif fw-bold mb-1">
+                <a href="/article/<%= trend.slug %>"><%= trend.title %></a>
+              </h3>
+              <div class="wpn-meta-line">
+                <span><%= Number(trend.view_count || 0).toLocaleString() %> views</span>
+                <span>&bull;</span>
+                <span><%= timeAgo(trend.published_at) %></span>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+      <%- ads.homepage_sidebar || '' %>
+    </aside>
+  </div>
+</div>

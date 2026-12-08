@@ -1,0 +1,21 @@
+<% if (typeof breakingNews !== 'undefined' && breakingNews && breakingNews.length) { %>
+<div class="wpn-ticker-wrap py-2" role="region" aria-label="Breaking news ticker">
+  <div class="container d-flex align-items-center gap-3">
+    <a href="/breaking-news" class="wpn-ticker-badge">
+      <span class="wpn-pulse-dot" aria-hidden="true"></span>
+      BREAKING
+    </a>
+    <div class="wpn-ticker-viewport">
+      <div class="wpn-ticker-track">
+        <% for (let loop = 0; loop < 2; loop++) { %>
+          <% breakingNews.forEach(function (bn) { %>
+            <a class="wpn-ticker-link" href="/article/<%= bn.slug %>">
+              <span class="opacity-50 me-1">&bull;</span><%= bn.title %>
+            </a>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>

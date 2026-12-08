@@ -1,0 +1,61 @@
+<h1 class="font-serif fw-bold h3 mb-1">Google AdSense &amp; Placement Slots</h1>
+<p class="small text-muted mb-3">Set your Google AdSense Publisher ID once in <a href="/admin/settings" class="text-decoration-underline">Site Settings</a> (or <code>ADSENSE_PUBLISHER_ID</code> in Vercel env) — enabled slots below automatically serve responsive Google Ads and generate <a href="/ads.txt" target="_blank" class="text-decoration-underline">/ads.txt</a>. Slots stay hidden until your Publisher ID is configured.</p>
+
+<div class="row g-4">
+  <% (slots || []).forEach(function (slot) { %>
+    <div class="col-lg-6">
+      <form action="/admin/ads/<%= slot.id %>/update" method="post" class="wpn-surface p-4 h-100">
+        <%- csrfField() %>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <h2 class="h6 fw-bold mb-0"><%= slot.name %></h2>
+            <code class="small text-muted"><%= slot.slot_key %></code>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="is_enabled" value="1" id="adEn<%= slot.id %>" <%= slot.is_enabled ? 'checked' : '' %>>
+            <label class="form-check-label small fw-semibold" for="adEn<%= slot.id %>">Enabled</label>
+          </div>
+        </div>
+        <p class="small text-secondary mb-3"><%= slot.placement_description %></p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Ad Type</label>
+            <select name="ad_type" class="form-select form-select-sm">
+              <option value="house_promo" <%= slot.ad_type === 'house_promo' ? 'selected' : '' %>>Media Kit Notice</option>
+              <option value="adsense" <%= slot.ad_type === 'adsense' ? 'selected' : '' %>>Google AdSense</option>
+              <option value="custom_html" <%= slot.ad_type === 'custom_html' ? 'selected' : '' %>>Custom HTML</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Min Desktop (px)</label>
+            <input type="number" name="min_height_desktop" class="form-control form-control-sm" value="<%= slot.min_height_desktop %>">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Min Mobile (px)</label>
+            <input type="number" name="min_height_mobile" class="form-control form-control-sm" value="<%= slot.min_height_mobile %>">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">AdSense / Custom Embed Code</label>
+          <textarea name="ad_code" rows="3" class="form-control form-control-sm font-monospace"><%= slot.ad_code || '' %></textarea>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex gap-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="show_desktop" value="1" id="adDesk<%= slot.id %>" <%= slot.show_desktop ? 'checked' : '' %>>
+              <label class="form-check-label small" for="adDesk<%= slot.id %>">Desktop</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="show_mobile" value="1" id="adMob<%= slot.id %>" <%= slot.show_mobile ? 'checked' : '' %>>
+              <label class="form-check-label small" for="adMob<%= slot.id %>">Mobile</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm fw-semibold">Save Slot</button>
+        </div>
+      </form>
+    </div>
+  <% }); %>
+</div>
