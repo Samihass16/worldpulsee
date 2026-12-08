@@ -86,19 +86,24 @@ async function seedDatabase() {
     );
   }
 
-  const adsterra468x60 = "<script>atOptions={'key':'63576857b0caf566ebe74d42346ac807','format':'iframe','height':60,'width':468,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/63576857b0caf566ebe74d42346ac807\"></script>";
+  const adsterra728x90 = "<script>atOptions={'key':'4a7225508d66618cefbac2967009dcbf','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/4a7225508d66618cefbac2967009dcbf\"></script>";
+  const adsterra300x250 = "<script>atOptions={'key':'8dbbb6309b2d6c0ab1f7dfb8f831afd6','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/8dbbb6309b2d6c0ab1f7dfb8f831afd6\"></script>";
   const adsterra320x50 = "<script>atOptions={'key':'bd0d517107edabec435c532b5ee4f8fc','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/bd0d517107edabec435c532b5ee4f8fc\"></script>";
+  const adsterra160x600 = "<script>atOptions={'key':'5de417d7295f2cec743c03dae1eed48d','format':'iframe','height':600,'width':160,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/5de417d7295f2cec743c03dae1eed48d\"></script>";
   const adsterra160x300 = "<script>atOptions={'key':'8deb55e6bdf5f7e3eb7168a6d94054ae','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/8deb55e6bdf5f7e3eb7168a6d94054ae\"></script>";
+  const adsterraNative = '<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e5cd8f2144f98a50f0c948c5150698a6"></script><div id="container-e5cd8f2144f98a50f0c948c5150698a6"></div>';
+  const adsterraDirect = '<div class="wpn-house-ad"><span class="wpn-house-ad-badge">SPONSORED</span><span class="wpn-house-ad-copy">Featured Partner Offer</span><a href="https://araplhn.org/4/5b4999f915b93d3256111a6d12a5c67d" target="_blank" rel="sponsored noopener noreferrer" class="wpn-house-ad-cta">Learn More</a></div>';
 
   const ads = [
-    ['homepage_top', 'Homepage Top Leaderboard', 'Desktop 468x60 banner below the breaking news bar.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
-    ['homepage_sidebar', 'Homepage & Category Sidebar', 'Vertical unit placed beneath Trending Stories.', 'adsense', '', 250, 220, 1, 1, 1],
-    ['category_top', 'Category Header Banner', 'Desktop 468x60 banner below category header.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
+    ['homepage_top', 'Homepage Top Leaderboard', 'Desktop 728x90 leaderboard below the breaking news bar.', 'custom_html', adsterra728x90, 95, 60, 1, 0, 1],
+    ['homepage_sidebar', 'Homepage Sidebar 300x250', '300x250 vertical unit placed beneath Trending Stories.', 'custom_html', adsterra300x250, 260, 260, 1, 1, 1],
+    ['category_top', 'Category Header Leaderboard', 'Desktop 728x90 leaderboard below category header.', 'custom_html', adsterra728x90, 95, 60, 1, 0, 1],
     ['article_top', 'Article Below-Headline Mobile Banner', 'Mobile 320x50 banner between byline and lead media.', 'custom_html', adsterra320x50, 60, 60, 0, 1, 1],
-    ['article_middle', 'Article Mid-Body Placement', 'Non-intrusive unit placed cleanly between article paragraphs.', 'adsense', '', 120, 120, 1, 1, 1],
-    ['article_bottom', 'Article End-of-Story Unit', 'Desktop 468x60 banner below author biography.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
-    ['footer_banner', 'Global Footer Banner', 'Sitewide responsive unit above the publication footer.', 'adsense', '', 90, 100, 1, 1, 1],
-    ['article_sidebar', 'Article Desktop Sidebar Skyscraper', 'Desktop 160x300 skyscraper alongside article body.', 'custom_html', adsterra160x300, 310, 100, 1, 0, 1],
+    ['article_middle', 'Article Mid-Body Native Banner', 'Native Banner placed cleanly between article paragraphs.', 'custom_html', adsterraNative, 120, 120, 1, 1, 1],
+    ['article_bottom', 'Article End-of-Story Leaderboard', 'Desktop 728x90 banner below author biography.', 'custom_html', adsterra728x90, 95, 60, 1, 0, 1],
+    ['footer_banner', 'Global Footer Banner', 'Sitewide Direct Link partner unit above the footer.', 'custom_html', adsterraDirect, 90, 100, 1, 1, 1],
+    ['article_sidebar', 'Article Sidebar 160x600 Skyscraper', 'Desktop 160x600 skyscraper alongside article body.', 'custom_html', adsterra160x600, 610, 100, 1, 0, 1],
+    ['category_sidebar', 'Category Sidebar 160x300 Skyscraper', 'Desktop 160x300 skyscraper on category pages.', 'custom_html', adsterra160x300, 310, 100, 1, 0, 1],
   ];
   for (const a of ads) {
     await db.execute(
