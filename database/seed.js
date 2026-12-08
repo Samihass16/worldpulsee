@@ -86,18 +86,21 @@ async function seedDatabase() {
     );
   }
 
+  const adsterraNative = '<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e5cd8f2144f98a50f0c948c5150698a6"></script><div id="container-e5cd8f2144f98a50f0c948c5150698a6"></div>';
+  const adsterraDirect = '<div class="wpn-house-ad"><span class="wpn-house-ad-badge">SPONSORED</span><span class="wpn-house-ad-copy">Featured Partner Offer</span><a href="https://araplhn.org/4/5b4999f915b93d3256111a6d12a5c67d" target="_blank" rel="sponsored noopener noreferrer" class="wpn-house-ad-cta">Learn More</a></div>';
+
   const ads = [
-    ['homepage_top', 'Homepage Top Leaderboard', 'Full-width responsive banner below the breaking news bar.', 'adsense', 90, 100, 1, 1, 1],
-    ['homepage_sidebar', 'Homepage & Category Sidebar', '300x250 vertical unit placed beneath Trending Stories.', 'adsense', 250, 220, 1, 1, 1],
-    ['category_top', 'Category Header Banner', 'Clean banner below category header and subcategory navigation.', 'adsense', 90, 100, 1, 1, 1],
-    ['article_top', 'Article Below-Headline Slot', 'Discreet horizontal placement between byline and lead media.', 'adsense', 90, 100, 1, 1, 1],
-    ['article_middle', 'Article Mid-Body Placement', 'Non-intrusive unit placed cleanly between article paragraphs.', 'adsense', 120, 120, 1, 1, 1],
-    ['article_bottom', 'Article End-of-Story Unit', 'Placement below author biography and before comments.', 'adsense', 90, 100, 1, 1, 1],
-    ['footer_banner', 'Global Footer Banner', 'Sitewide responsive unit above the publication footer.', 'adsense', 90, 100, 1, 1, 1],
+    ['homepage_top', 'Homepage Top Leaderboard', 'Full-width responsive banner below the breaking news bar.', 'adsense', '', 90, 100, 1, 1, 1],
+    ['homepage_sidebar', 'Homepage & Category Sidebar', '300x250 vertical unit placed beneath Trending Stories.', 'custom_html', adsterraNative, 250, 220, 1, 1, 1],
+    ['category_top', 'Category Header Banner', 'Clean banner below category header and subcategory navigation.', 'adsense', '', 90, 100, 1, 1, 1],
+    ['article_top', 'Article Below-Headline Slot', 'Discreet horizontal placement between byline and lead media.', 'adsense', '', 90, 100, 1, 1, 1],
+    ['article_middle', 'Article Mid-Body Placement', 'Non-intrusive unit placed cleanly between article paragraphs.', 'custom_html', adsterraNative, 120, 120, 1, 1, 1],
+    ['article_bottom', 'Article End-of-Story Unit', 'Placement below author biography and before comments.', 'adsense', '', 90, 100, 1, 1, 1],
+    ['footer_banner', 'Global Footer Banner', 'Sitewide responsive unit above the publication footer.', 'custom_html', adsterraDirect, 90, 100, 1, 1, 1],
   ];
   for (const a of ads) {
     await db.execute(
-      'INSERT IGNORE INTO advertisements (slot_key, name, placement_description, ad_type, min_height_desktop, min_height_mobile, show_desktop, show_mobile, is_enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT IGNORE INTO advertisements (slot_key, name, placement_description, ad_type, ad_code, min_height_desktop, min_height_mobile, show_desktop, show_mobile, is_enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       a
     );
   }
