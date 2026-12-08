@@ -88,15 +88,19 @@ async function seedDatabase() {
 
   const adsterraNative = '<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/e5cd8f2144f98a50f0c948c5150698a6"></script><div id="container-e5cd8f2144f98a50f0c948c5150698a6"></div>';
   const adsterraDirect = '<div class="wpn-house-ad"><span class="wpn-house-ad-badge">SPONSORED</span><span class="wpn-house-ad-copy">Featured Partner Offer</span><a href="https://araplhn.org/4/5b4999f915b93d3256111a6d12a5c67d" target="_blank" rel="sponsored noopener noreferrer" class="wpn-house-ad-cta">Learn More</a></div>';
+  const adsterra468x60 = "<script>atOptions={'key':'63576857b0caf566ebe74d42346ac807','format':'iframe','height':60,'width':468,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/63576857b0caf566ebe74d42346ac807\"></script>";
+  const adsterra320x50 = "<script>atOptions={'key':'bd0d517107edabec435c532b5ee4f8fc','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/bd0d517107edabec435c532b5ee4f8fc\"></script>";
+  const adsterra160x300 = "<script>atOptions={'key':'8deb55e6bdf5f7e3eb7168a6d94054ae','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/8deb55e6bdf5f7e3eb7168a6d94054ae\"></script>";
 
   const ads = [
-    ['homepage_top', 'Homepage Top Leaderboard', 'Full-width responsive banner below the breaking news bar.', 'adsense', '', 90, 100, 1, 1, 1],
-    ['homepage_sidebar', 'Homepage & Category Sidebar', '300x250 vertical unit placed beneath Trending Stories.', 'custom_html', adsterraNative, 250, 220, 1, 1, 1],
-    ['category_top', 'Category Header Banner', 'Clean banner below category header and subcategory navigation.', 'adsense', '', 90, 100, 1, 1, 1],
-    ['article_top', 'Article Below-Headline Slot', 'Discreet horizontal placement between byline and lead media.', 'adsense', '', 90, 100, 1, 1, 1],
-    ['article_middle', 'Article Mid-Body Placement', 'Non-intrusive unit placed cleanly between article paragraphs.', 'custom_html', adsterraNative, 120, 120, 1, 1, 1],
-    ['article_bottom', 'Article End-of-Story Unit', 'Placement below author biography and before comments.', 'adsense', '', 90, 100, 1, 1, 1],
+    ['homepage_top', 'Homepage Top Leaderboard', 'Desktop 468x60 banner below the breaking news bar.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
+    ['homepage_sidebar', 'Homepage & Category Sidebar', 'Native Banner placed beneath Trending Stories.', 'custom_html', adsterraNative, 250, 220, 1, 1, 1],
+    ['category_top', 'Category Header Banner', 'Desktop 468x60 banner below category header.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
+    ['article_top', 'Article Below-Headline Mobile Banner', 'Mobile 320x50 banner between byline and lead media.', 'custom_html', adsterra320x50, 60, 60, 0, 1, 1],
+    ['article_middle', 'Article Mid-Body Placement', 'Native Banner placed cleanly between article paragraphs.', 'custom_html', adsterraNative, 120, 120, 1, 1, 1],
+    ['article_bottom', 'Article End-of-Story Unit', 'Desktop 468x60 banner below author biography.', 'custom_html', adsterra468x60, 70, 60, 1, 0, 1],
     ['footer_banner', 'Global Footer Banner', 'Sitewide responsive unit above the publication footer.', 'custom_html', adsterraDirect, 90, 100, 1, 1, 1],
+    ['article_sidebar', 'Article Desktop Sidebar Skyscraper', 'Desktop 160x300 skyscraper alongside article body.', 'custom_html', adsterra160x300, 310, 100, 1, 0, 1],
   ];
   for (const a of ads) {
     await db.execute(
