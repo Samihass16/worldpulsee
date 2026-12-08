@@ -106,7 +106,7 @@ async function seedDatabase() {
     site_name: 'WorldPulse News',
     site_tagline: 'The World. In Focus.',
     site_description: 'An international digital newspaper delivering verified reporting across global affairs, sports, technology, business, and science.',
-    default_theme: 'system',
+    default_theme: 'light',
     auto_publish_api_news: '1',
     adsense_publisher_id: '',
     social_x: 'https://x.com',
