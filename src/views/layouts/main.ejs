@@ -1,11 +1,12 @@
 <%
 const siteName = siteSettings.site_name || 'WorldPulse News';
-const siteTagline = siteSettings.site_tagline || 'The World. In Focus.';
+const siteTagline = siteSettings.site_tagline || 'The World, In Focus.';
 const defaultTheme = siteSettings.default_theme || 'system';
 const metaDesc = typeof metaDescription !== 'undefined' ? metaDescription : (siteSettings.site_description || 'International digital newspaper.');
 const canonical = typeof canonicalUrl !== 'undefined' ? canonicalUrl : absoluteUrl(currentPath);
 const ogT = typeof ogType !== 'undefined' ? ogType : 'website';
 const ogImg = (typeof ogImage !== 'undefined' && ogImage) ? ogImage : absoluteUrl('/assets/images/demo/diplomacy-summit.svg');
+const robotsMeta = typeof robotsContent !== 'undefined' ? robotsContent : 'index, follow, max-image-preview:large';
 const adsensePub = (typeof adsensePublisherId !== 'undefined' && adsensePublisherId) ? adsensePublisherId : (siteSettings.adsense_publisher_id || '');
 %>
 <!DOCTYPE html>
@@ -15,6 +16,9 @@ const adsensePub = (typeof adsensePublisherId !== 'undefined' && adsensePublishe
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= typeof pageTitle !== 'undefined' ? pageTitle : (siteName + ' — ' + siteTagline) %></title>
   <meta name="description" content="<%= metaDesc %>">
+  <meta name="application-name" content="<%= siteName %>">
+  <meta name="apple-mobile-web-app-title" content="<%= siteName %>">
+  <meta name="robots" content="<%= robotsMeta %>">
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
   <link rel="shortcut icon" href="/assets/images/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/images/favicon.svg">
@@ -78,7 +82,6 @@ const adsensePub = (typeof adsensePublisherId !== 'undefined' && adsensePublishe
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
   <script src="/assets/js/app.js"></script>
-  <script data-cfasync="false" src="https://abscloud.org/1/1f18df8d7c7492cc62441fa57a2cf2e9"></script>
   <script data-cfasync="false" src="https://bauval.org/14/8cc2892dd53c2d6f462f6877fea22129"></script>
 </body>
 </html>

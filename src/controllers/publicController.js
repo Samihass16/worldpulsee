@@ -67,10 +67,14 @@ exports.home = async (req, res, next) => {
     const heroIds = heroArticles.map((a) => a.id);
     const moreDispatches = await Article.latestPublished(12, heroIds);
 
+    const siteName = siteSettings.site_name || 'WorldPulse News';
+    const rawTagline = siteSettings.site_tagline || 'The World, In Focus.';
+    const homeTagline = rawTagline === 'The World. In Focus.' ? 'The World, In Focus.' : rawTagline;
+
     res.render('home/index', {
       ...locals,
-      pageTitle: `${siteSettings.site_name || 'WorldPulse News'} — ${siteSettings.site_tagline || 'The World. In Focus.'}`,
-      metaDescription: siteSettings.site_description || 'International digital newspaper delivering verified global reporting.',
+      pageTitle: `${siteName} — ${homeTagline}`,
+      metaDescription: siteSettings.site_description || 'WorldPulse News is an international digital newspaper delivering breaking news, world politics, sports, technology, business, and science.',
       canonicalUrl: absoluteUrl(req, '/'),
       breakingNews,
       heroPrimary: heroArticles[0] || null,
@@ -101,7 +105,7 @@ exports.category = async (req, res, next) => {
     const category = await Category.findBySlug(slug);
     const locals = await commonLocals(req);
     if (!category) {
-      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Category Not Found — WorldPulse News' });
+      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Category Not Found — WorldPulse News', robotsContent: 'noindex, follow' });
     }
 
     const subSlug = String(req.query.sub || '').trim() || null;
@@ -162,7 +166,7 @@ exports.article = async (req, res, next) => {
     const locals = await commonLocals(req);
 
     if (!article) {
-      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Article Not Found — WorldPulse News' });
+      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Article Not Found — WorldPulse News', robotsContent: 'noindex, follow' });
     }
 
     article = await new NewsAggregatorService().enrichArticleOnClick(article);
@@ -243,7 +247,7 @@ exports.author = async (req, res, next) => {
     const author = await User.findBySlug(req.params.slug);
     const locals = await commonLocals(req);
     if (!author) {
-      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Author Not Found — WorldPulse News' });
+      return res.status(404).render('errors/404', { ...locals, pageTitle: 'Author Not Found — WorldPulse News', robotsContent: 'noindex, follow' });
     }
     const [articles, breakingNews] = await Promise.all([
       Article.byAuthor(author.id, 18, 0),
@@ -485,8 +489,25 @@ exports.submitContact = async (req, res, next) => {
   }
 };
 
+async function ensureSitemapArticlesReady() {
+  try {
+    const existing = await Article.recentForSitemap(1);
+    if (existing.length > 0) return;
+    const agg = new NewsAggregatorService();
+    await Promise.race([
+      agg.autoSyncIfStale(false),
+      new Promise((resolve) => setTimeout(resolve, 4000)),
+    ]);
+    const afterSync = await Article.recentForSitemap(1);
+    if (afterSync.length === 0) {
+      await agg.publishDiscoveredStories(360, null);
+    }
+  } catch (_) {}
+}
+
 exports.sitemap = async (req, res, next) => {
   try {
+    await ensureSitemapArticlesReady();
     const [categories, articles] = await Promise.all([Category.navCategories(), Article.recentForSitemap(500)]);
     res.set('Content-Type', 'application/xml; charset=utf-8');
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
@@ -510,6 +531,7 @@ exports.sitemap = async (req, res, next) => {
 
 exports.newsSitemap = async (req, res, next) => {
   try {
+    await ensureSitemapArticlesReady();
     const [siteName, articles] = await Promise.all([SiteSetting.get('site_name', 'WorldPulse News'), Article.recentForSitemap(100)]);
     res.set('Content-Type', 'application/xml; charset=utf-8');
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n';

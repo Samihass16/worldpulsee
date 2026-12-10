@@ -124,14 +124,16 @@ function truncateText(text, limit = 140) {
   return plain.slice(0, limit - 1).trimEnd() + '…';
 }
 
-function absoluteUrl(req, path = '/') {
+const DEFAULT_CANONICAL_ORIGIN = 'https://worldpulsenews.pro.et';
+
+function canonicalOrigin() {
+  const configured = process.env.CANONICAL_URL || DEFAULT_CANONICAL_ORIGIN;
+  return String(configured).replace(/\/+$/, '');
+}
+
+function absoluteUrl(_req, path = '/') {
   const normalized = path.startsWith('/') ? path : '/' + path;
-  if (req && req.get && req.get('host')) {
-    const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
-    return `${proto}://${req.get('host')}${normalized}`;
-  }
-  const base = (process.env.APP_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
-  return base + normalized;
+  return canonicalOrigin() + normalized;
 }
 
 function clientIp(req) {

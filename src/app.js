@@ -11,6 +11,7 @@ const routes = require('./routes');
 const Category = require('./models/Category');
 const SiteSetting = require('./models/SiteSetting');
 const AdService = require('./services/AdService');
+const db = require('./core/db');
 
 const app = express();
 
@@ -81,6 +82,15 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(async (_req, _res, next) => {
+  try {
+    await db.init();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.use('/', routes);
 
 // 404 Handler
@@ -97,6 +107,7 @@ app.use(async (req, res, next) => {
       ads,
       req,
       pageTitle: 'Page Not Found — WorldPulse News',
+      robotsContent: 'noindex, follow',
     });
   } catch (err) {
     next(err);

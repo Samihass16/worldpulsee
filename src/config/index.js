@@ -19,10 +19,10 @@ function envBool(val, def = false) {
 module.exports = {
   app: {
     name: process.env.APP_NAME || 'WorldPulse News',
-    tagline: process.env.APP_TAGLINE || 'The World. In Focus.',
+    tagline: process.env.APP_TAGLINE || 'The World, In Focus.',
     env: process.env.NODE_ENV || process.env.APP_ENV || 'development',
     debug: envBool(process.env.APP_DEBUG, true),
-    url: (process.env.APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://127.0.0.1:8080')).replace(/\/+$/, ''),
+    url: (process.env.CANONICAL_URL || process.env.APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://worldpulsenews.pro.et')).replace(/\/+$/, ''),
     port: parseInt(process.env.PORT || '8080', 10),
     key: process.env.APP_KEY || 'wpn_9f8e7d6c5b4a3210fedcba9876543210',
     sessionLifetimeSec: parseInt(process.env.SESSION_LIFETIME || '7200', 10),
